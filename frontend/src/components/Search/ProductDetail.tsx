@@ -172,21 +172,21 @@ export default function ProductDetail() {
               <AppIcon url={app.artworkUrl} name={app.name} size="lg" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
                 {app.name}
               </h1>
-              <p className="text-gray-500 dark:text-gray-400">{app.artistName}</p>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
-                <span className="rounded-full bg-gray-100 px-3 py-1 dark:bg-gray-800">
+              <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{app.artistName}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-gray-600 dark:text-gray-300">
+                <span className="rounded-full bg-gray-100 px-2.5 py-1 tabular-nums dark:bg-gray-800">
                   {app.formattedPrice ?? t('search.product.free')}
                 </span>
-                <span className="rounded-full bg-gray-100 px-3 py-1 dark:bg-gray-800">
+                <span className="rounded-full bg-gray-100 px-2.5 py-1 dark:bg-gray-800">
                   {app.primaryGenreName}
                 </span>
-                <span className="rounded-full bg-gray-100 px-3 py-1 dark:bg-gray-800">
+                <span className="rounded-full bg-gray-100 px-2.5 py-1 tabular-nums dark:bg-gray-800">
                   v{app.version}
                 </span>
-                <span>
+                <span className="tabular-nums text-gray-500 dark:text-gray-400">
                   ★ {app.averageUserRating.toFixed(1)} ({app.userRatingCount}{' '}
                   {t('search.product.ratings')})
                 </span>
@@ -197,16 +197,16 @@ export default function ProductDetail() {
         </section>
 
         {productAccounts.length === 0 ? (
-          <div className="rounded-2xl bg-yellow-50 p-4 text-sm text-yellow-800 ring-1 ring-yellow-200/70 dark:bg-yellow-950/30 dark:text-yellow-300 dark:ring-yellow-800/50">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
             <Link to="/accounts/add" className="font-medium underline">
               {t('search.product.addAccountLink')}
             </Link>{' '}
             {t('search.product.addAccountPrompt')}
           </div>
         ) : (
-          <section className="space-y-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10">
+          <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
             <div className="min-w-0">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {t('search.product.account')}
               </label>
               <select
@@ -215,7 +215,7 @@ export default function ProductDetail() {
                   setSelectedAccount(e.target.value);
                   if (!previewEnabled) setSelectedAccountEmail(e.target.value);
                 }}
-                className="min-h-11 w-full min-w-0 rounded-xl border-0 bg-gray-100 px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-blue-500/40 dark:bg-gray-800 dark:text-white"
+                className="min-h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 disabled={loadingAction !== null}
               >
                 {productAccounts.map((a) => (
@@ -231,7 +231,7 @@ export default function ProductDetail() {
                   type="button"
                   onClick={handlePurchase}
                   disabled={loadingAction !== null}
-                  className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-full bg-blue-50 px-2 py-2 text-center text-xs font-semibold leading-tight text-blue-600 transition-colors hover:bg-blue-100 disabled:opacity-50 dark:bg-blue-950/60 dark:text-blue-400 dark:hover:bg-blue-950 sm:px-5 sm:text-sm"
+                  className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-center text-xs font-medium leading-tight text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-50 dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950 sm:px-4 sm:text-sm"
                 >
                   {loadingAction === 'purchase'
                     ? t('search.product.processing')
@@ -245,7 +245,7 @@ export default function ProductDetail() {
                     onClick={handleDownload}
                     disabled={loadingAction !== null || !account}
                     aria-busy={isDownloading}
-                    className={`inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-1.5 rounded-full bg-blue-600 px-2 py-2 text-center text-xs font-semibold leading-tight text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed sm:gap-2 sm:px-5 sm:text-sm ${
+                    className={`inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-center text-xs font-medium leading-tight text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed sm:gap-2 sm:px-4 sm:text-sm ${
                       !account || (loadingAction !== null && !isDownloading)
                         ? 'opacity-50'
                         : ''
@@ -262,7 +262,7 @@ export default function ProductDetail() {
                   <Link
                     to={`/search/${app.id}/versions`}
                     state={{ app, country }}
-                    className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-full bg-gray-100 px-2 py-2 text-center text-xs font-semibold leading-tight text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 sm:px-5 sm:text-sm"
+                    className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-xs font-medium leading-tight text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 sm:px-4 sm:text-sm"
                   >
                     {t('search.product.versionHistory')}
                   </Link>
@@ -272,52 +272,52 @@ export default function ProductDetail() {
           </section>
         )}
 
-        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
-          <h2 className="font-semibold text-gray-900 dark:text-white mb-2">
+        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
+          <h2 className="font-semibold text-gray-900 dark:text-white mb-3">
             {t('search.product.details')}
           </h2>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-gray-500 dark:text-gray-400">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+            <dt className="text-gray-600 dark:text-gray-400">
               {t('search.product.bundleId')}
             </dt>
-            <dd className="text-gray-900 dark:text-gray-200 break-all">
+            <dd className="font-mono text-gray-900 dark:text-gray-200 break-all">
               {app.bundleID}
             </dd>
-            <dt className="text-gray-500 dark:text-gray-400">
+            <dt className="text-gray-600 dark:text-gray-400">
               {t('search.product.version')}
             </dt>
-            <dd className="text-gray-900 dark:text-gray-200">{app.version}</dd>
-            <dt className="text-gray-500 dark:text-gray-400">
+            <dd className="tabular-nums text-gray-900 dark:text-gray-200">{app.version}</dd>
+            <dt className="text-gray-600 dark:text-gray-400">
               {t('search.product.size')}
             </dt>
-            <dd className="text-gray-900 dark:text-gray-200">
+            <dd className="tabular-nums text-gray-900 dark:text-gray-200">
               {app.fileSizeBytes
                 ? `${(parseInt(app.fileSizeBytes) / 1024 / 1024).toFixed(1)} MB`
                 : 'N/A'}
             </dd>
-            <dt className="text-gray-500 dark:text-gray-400">
+            <dt className="text-gray-600 dark:text-gray-400">
               {t('search.product.minOs')}
             </dt>
-            <dd className="text-gray-900 dark:text-gray-200">
+            <dd className="tabular-nums text-gray-900 dark:text-gray-200">
               {app.minimumOsVersion}
             </dd>
-            <dt className="text-gray-500 dark:text-gray-400">
+            <dt className="text-gray-600 dark:text-gray-400">
               {t('search.product.seller')}
             </dt>
             <dd className="text-gray-900 dark:text-gray-200">
               {app.sellerName}
             </dd>
-            <dt className="text-gray-500 dark:text-gray-400">
+            <dt className="text-gray-600 dark:text-gray-400">
               {t('search.product.released')}
             </dt>
-            <dd className="text-gray-900 dark:text-gray-200">
+            <dd className="tabular-nums text-gray-900 dark:text-gray-200">
               {new Date(app.releaseDate).toLocaleDateString()}
             </dd>
           </dl>
         </section>
 
         {app.description && (
-          <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
             <h2 className="font-semibold text-gray-900 dark:text-white mb-2">
               {t('search.product.description')}
             </h2>

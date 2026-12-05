@@ -31,7 +31,7 @@ type SortMode = 'newest' | 'nameAsc' | 'nameDesc';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const headerActionClass =
-  'inline-flex h-10 min-w-0 items-center justify-center rounded-lg px-3 text-center leading-tight transition-colors';
+  'inline-flex h-10 min-w-0 items-center justify-center rounded-lg px-3.5 text-center text-sm font-medium leading-tight transition-colors';
 
 export default function DownloadList() {
   const { t } = useTranslation();
@@ -265,17 +265,17 @@ export default function DownloadList() {
 
   return (
     <PageContainer>
-      <div className="mb-6 flex min-w-0 flex-col gap-4 sm:mb-7 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="min-w-0 text-[2rem] font-semibold leading-[1.12] tracking-[-0.035em] text-gray-900 sm:text-[2.125rem] dark:text-white">
+      <div className="mb-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="min-w-0 text-2xl font-semibold leading-tight tracking-[-0.025em] text-gray-900 sm:text-[1.75rem] dark:text-white">
           {t('downloads.title')}
         </h1>
         <div className="grid min-w-0 grid-cols-3 gap-2 sm:flex sm:shrink-0">
           <button
             onClick={handleCheckAllUpdates}
             disabled={checkingAll}
-            className={`${headerActionClass} border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-400 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950 dark:disabled:border-gray-800 dark:disabled:bg-gray-900 dark:disabled:text-gray-600`}
+            className={`${headerActionClass} border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800`}
           >
-            <span className="text-sm font-semibold">
+            <span className="truncate">
               {checkingAll
                 ? t('downloads.checkingUpdates')
                 : t('downloads.checkUpdates')}
@@ -283,23 +283,23 @@ export default function DownloadList() {
           </button>
           <Link
             to="/downloads/add"
-            className={`${headerActionClass} border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950`}
+            className={`${headerActionClass} border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950`}
           >
-            <span className="text-sm font-semibold">{t('downloads.new')}</span>
+            <span className="truncate">{t('downloads.new')}</span>
           </Link>
           <Link
             to="/downloads/upload"
             className={`${headerActionClass} bg-blue-600 text-white hover:bg-blue-700`}
           >
-            <span className="text-sm font-semibold">
+            <span className="truncate">
               {t('downloads.upload.button')}
             </span>
           </Link>
         </div>
       </div>
 
-      <div className="mb-5 rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-        <div className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_auto]">
+      <div className="mb-5 rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-gray-900">
+        <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.85fr)_minmax(0,0.9fr)_auto]">
           <FilterSelect
             label={t('downloads.filters.account')}
             value={accountFilter}
@@ -347,9 +347,12 @@ export default function DownloadList() {
             <option value="nameDesc">{t('downloads.sort.nameDesc')}</option>
           </FilterSelect>
 
-          <div className="col-span-2 flex min-w-0 items-end lg:col-span-1">
+          <div className="col-span-2 flex min-w-0 flex-col justify-end lg:col-span-1">
+            <span className="mb-1.5 hidden truncate text-xs font-medium text-gray-600 dark:text-gray-400 lg:block">
+              {t('downloads.view.label')}
+            </span>
             <div
-              className="grid h-10 w-full grid-cols-2 rounded-lg bg-gray-100 p-1 dark:bg-gray-800 lg:w-auto"
+              className="grid h-10 w-full grid-cols-2 rounded-lg border border-gray-200 bg-gray-50 p-0.5 dark:border-gray-700 dark:bg-gray-800 lg:w-auto"
               role="group"
               aria-label={t('downloads.view.label')}
             >
@@ -359,10 +362,10 @@ export default function DownloadList() {
                   type="button"
                   onClick={() => setViewMode(mode)}
                   aria-pressed={viewMode === mode}
-                  className={`min-w-0 rounded-md px-3 text-xs font-semibold transition-colors ${
+                  className={`min-w-0 rounded-md px-3 text-xs font-medium transition-colors ${
                     viewMode === mode
-                      ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-700 dark:text-blue-300'
-                      : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+                      ? 'bg-white text-gray-900 shadow-xs dark:bg-gray-700 dark:text-white'
+                      : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
                   }`}
                 >
                   {t(`downloads.view.${mode}`)}
@@ -377,18 +380,12 @@ export default function DownloadList() {
         role="note"
         aria-label={t('downloads.warning')}
         title={t('downloads.warning')}
-        className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl bg-amber-50 px-2.5 py-3 text-center leading-relaxed text-amber-800 ring-1 ring-amber-200/70 dark:bg-amber-950/30 dark:text-amber-300 dark:ring-amber-800/50"
+        className="mb-5 min-w-0 max-w-full rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-center text-xs leading-5 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300"
       >
-        <span
-          aria-hidden="true"
-          className="block whitespace-nowrap text-[clamp(0.625rem,3.1vw,0.75rem)] xl:hidden"
-        >
+        <span aria-hidden="true" className="block xl:hidden">
           {t('downloads.warningShort')}
         </span>
-        <span
-          aria-hidden="true"
-          className="hidden whitespace-nowrap text-xs xl:block"
-        >
+        <span aria-hidden="true" className="hidden xl:block">
           {t('downloads.warning')}
         </span>
       </div>
@@ -575,13 +572,13 @@ function FilterSelect({
 }) {
   return (
     <label className="min-w-0">
-      <span className="mb-1 block truncate text-[11px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+      <span className="mb-1.5 block truncate text-xs font-medium text-gray-600 dark:text-gray-400">
         {label}
       </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full min-w-0 truncate rounded-lg border border-gray-200 bg-gray-50 px-2.5 text-sm text-gray-700 outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+        className="h-10 w-full min-w-0 truncate rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-900 outline-none transition-colors focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-blue-400 dark:focus:bg-gray-900"
       >
         {children}
       </select>

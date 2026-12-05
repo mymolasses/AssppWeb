@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 — 2026-12-06
+
+- Default new and legacy account sign-in to fast Browser SAP mode instead of server-side ARM64 Anisette emulation (~1-2s vs ~40s on VPS), with clear mode labels and no silent fallback.
+- Redesign Account, Download, Product Detail, Version History, Package Detail, and Settings pages with unified button hierarchy, harmonized filter bar and segmented view toggle, `rounded-xl` cards, `tabular-nums` alignment, and WCAG AA contrast.
+
 ## 1.3.2 — 2026-12-06
 
 - Refine overall UI visual hierarchy, contrast (WCAG AA+), spacing, and typography: replace purple-blue gradients on Home and Accounts with a restrained Apple developer-tool palette, add `tabular-nums` alignment for metrics/versions/progress, and unify `rounded-xl` cards and dashed empty-state containers.

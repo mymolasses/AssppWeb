@@ -315,7 +315,7 @@ function PackageDetailContent() {
 
         <section
           aria-labelledby="package-information-title"
-          className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5"
+          className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6"
         >
           <h3
             id="package-information-title"
@@ -427,7 +427,7 @@ function PackageDetailContent() {
 
         <section
           aria-labelledby="package-actions-title"
-          className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5"
+          className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6"
         >
           <h3
             id="package-actions-title"
@@ -595,12 +595,12 @@ function PackageDetailContent() {
 function DetailTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-800/60">
-      <dt className="truncate text-xs text-gray-500 dark:text-gray-400">
+      <dt className="truncate text-xs font-medium text-gray-600 dark:text-gray-400">
         {label}
       </dt>
       <dd
         title={value}
-        className="mt-1 truncate text-sm font-medium text-gray-900 dark:text-gray-100"
+        className="mt-1 truncate text-sm font-medium tabular-nums text-gray-900 dark:text-gray-100"
       >
         {value}
       </dd>

@@ -189,17 +189,17 @@ export default function SettingsPage() {
 
   return (
     <PageContainer title={t('settings.title')}>
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">AssppWeb v{APP_VERSION}</p>
+      <p className="mb-4 text-sm tabular-nums text-gray-600 dark:text-gray-400">AssppWeb v{APP_VERSION}</p>
       <div className="min-w-0 space-y-6">
-        <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
             {t('settings.language.title')}
           </h2>
           <div className="space-y-4">
             <div>
               <label
                 htmlFor="language"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
               >
                 {t('settings.language.label')}
               </label>
@@ -211,7 +211,7 @@ export default function SettingsPage() {
                   await i18n.changeLanguage(newLang);
                   addToast(t('settings.language.changed'), 'success');
                 }}
-                className="block min-w-0 max-w-full w-full truncate rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="block min-w-0 max-w-full w-full truncate rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               >
                 <option value="en-US">English (US)</option>
                 <option value="zh-CN">简体中文</option>
@@ -224,15 +224,15 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
             {t('settings.defaults.title')}
           </h2>
           <div className="space-y-4">
             <div>
               <label
                 htmlFor="country"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
               >
                 {t('settings.defaults.country')}
               </label>
@@ -243,7 +243,7 @@ export default function SettingsPage() {
                   setDefaultCountry(e.target.value);
                   addToast(t('settings.defaults.countryChanged'), 'success');
                 }}
-                className="block min-w-0 max-w-full w-full truncate rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="block min-w-0 max-w-full w-full truncate rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               >
                 {sortedCountries.map((code) => (
                   <option key={code} value={code}>
@@ -266,7 +266,7 @@ export default function SettingsPage() {
                   setDefaultEntity(e.target.value as EntityType);
                   addToast(t('settings.defaults.entityChanged'), 'success');
                 }}
-                className="block min-w-0 max-w-full w-full truncate rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="block min-w-0 max-w-full w-full truncate rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
               >
                 {entityTypes.map((et) => (
                   <option key={et.value} value={et.value}>
@@ -278,8 +278,8 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
             {t('settings.server.title')}
           </h2>
           {serverInfo ? (
@@ -350,24 +350,24 @@ export default function SettingsPage() {
           )}
         </section>
 
-        <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-2">
             {t('settings.data.title')}
           </h2>
-          <p className="mb-4 max-w-full whitespace-nowrap text-[clamp(0.5625rem,2.8vw,0.875rem)] leading-relaxed tracking-[-0.015em] text-gray-600 dark:text-gray-400">
+          <p className="mb-5 text-sm leading-6 text-gray-600 dark:text-gray-400">
             {t('settings.data.description')}
           </p>
 
-          <div className="mb-6 grid w-full min-w-0 grid-cols-2 gap-3 sm:max-w-sm">
+          <div className="mb-5 grid w-full min-w-0 grid-cols-2 gap-2.5 sm:max-w-sm">
             <button
               onClick={() => setExportModalOpen(true)}
-              className="min-h-11 w-full min-w-0 whitespace-normal break-words rounded-lg border border-blue-300 px-3 py-2 text-center text-sm font-medium text-blue-600 transition-colors hover:bg-blue-50 sm:px-4 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-900/30"
+              className="min-h-10 w-full min-w-0 whitespace-normal break-words rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-blue-700"
             >
               {t('settings.data.exportBtn')}
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-11 w-full min-w-0 whitespace-normal break-words rounded-lg border border-green-300 px-3 py-2 text-center text-sm font-medium text-green-600 transition-colors hover:bg-green-50 sm:px-4 dark:border-green-800 dark:text-green-400 dark:hover:bg-green-900/30"
+              className="min-h-10 w-full min-w-0 whitespace-normal break-words rounded-lg border border-gray-300 bg-white px-4 py-2 text-center text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
             >
               {t('settings.data.importBtn')}
             </button>
@@ -390,17 +390,17 @@ export default function SettingsPage() {
                 window.location.href = '/';
               }, 1000);
             }}
-            className="min-h-11 w-full min-w-0 whitespace-normal break-words rounded-lg border border-red-300 px-4 py-2 text-center text-sm font-medium text-red-600 transition-colors hover:bg-red-50 sm:w-auto dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30"
+            className="min-h-10 w-full min-w-0 whitespace-normal break-words rounded-lg border border-red-200 bg-white px-4 py-2 text-center text-sm font-medium text-red-600 transition-colors hover:bg-red-50 sm:w-auto dark:border-red-900/70 dark:bg-gray-900 dark:text-red-400 dark:hover:bg-red-950/40"
           >
             {t('settings.data.button')}
           </button>
         </section>
 
-        <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-2">
             {t('settings.about.title')}
           </h2>
-          <p className="max-w-full whitespace-nowrap text-[clamp(0.5625rem,2.8vw,0.875rem)] leading-relaxed tracking-[-0.015em] text-gray-600 dark:text-gray-400">
+          <p className="text-sm leading-6 text-gray-600 dark:text-gray-400">
             {t('settings.about.description')}
           </p>
           {serverInfo && (

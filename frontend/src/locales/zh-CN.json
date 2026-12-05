@@ -611,9 +611,9 @@
   },
   "authMode": {
     "label": "登录方式",
-    "browser": "浏览器 SAP",
-    "native": "服务器 Anisette",
-    "help": "浏览器 SAP 直接在浏览器认证；服务器 Anisette 会将登录信息发送给本服务器。不会自动切换方式。",
+    "browser": "浏览器 SAP（推荐 · 快速直连）",
+    "native": "服务器 Anisette（兼容模式 · 较慢）",
+    "help": "浏览器 SAP 直接在浏览器认证且查询/下载响应快；服务器 Anisette 在服务端模拟运行 Apple 框架（耗时较长）。两种方式不会自动切换。",
     "legacy": "此账号来自旧版本；刷新登录后启用所选认证方式。"
   }
 }

@@ -102,7 +102,7 @@ export default function AccountDetail() {
         code,
         cookies,
         deviceId,
-        chosenMethod ?? currentAccount.authMethod ?? 'native',
+        chosenMethod ?? currentAccount.authMethod ?? 'browser',
         currentAccount.nativeState,
       );
       await updateAccount(updated);
@@ -190,9 +190,9 @@ export default function AccountDetail() {
   return (
     <PageContainer title={t('accounts.detail.title')}>
       <div className="max-w-2xl space-y-6">
-        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
+        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
           <dl className="divide-y divide-gray-100 dark:divide-gray-800">
-            <DetailRow label={t('authMode.label')} value={account.authMethod ? t('authMode.' + account.authMethod) : t('authMode.native')} />
+            <DetailRow label={t('authMode.label')} value={account.authMethod ? t('authMode.' + account.authMethod) : t('authMode.browser')} />
             <DetailRow
               label={t('accounts.detail.name')}
               value={`${account.firstName} ${account.lastName}`}
@@ -212,21 +212,23 @@ export default function AccountDetail() {
             <DetailRow
               label={t('accounts.detail.dsid')}
               value={account.directoryServicesIdentifier}
+              mono
             />
             <DetailRow
               label={t('accounts.detail.deviceId')}
               value={account.deviceIdentifier}
+              mono
             />
             {account.pod && (
-              <DetailRow label={t('accounts.detail.pod')} value={account.pod} />
+              <DetailRow label={t('accounts.detail.pod')} value={account.pod} mono />
             )}
           </dl>
         </section>
 
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10">
-          <label htmlFor="reauth-method" className="mb-2 block text-sm font-medium">{t('authMode.label')}</label>
-          <select id="reauth-method" disabled={reauthing || needsCode} value={chosenMethod ?? account.authMethod ?? 'native'}
-            className="w-full rounded-xl bg-gray-100 p-3 text-base dark:bg-gray-800" onChange={(e) => {
+        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
+          <label htmlFor="reauth-method" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('authMode.label')}</label>
+          <select id="reauth-method" disabled={reauthing || needsCode} value={chosenMethod ?? account.authMethod ?? 'browser'}
+            className="min-h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white" onChange={(e) => {
               clearAuthenticationSession(account.deviceIdentifier);
               setChosenMethod(e.target.value as 'browser' | 'native');
               setAuthCookies(undefined); setNeedsCode(false); setReauthCode(''); setFreshReauth(false);
@@ -234,15 +236,15 @@ export default function AccountDetail() {
             <option value="browser">{t('authMode.browser')}</option>
             <option value="native">{t('authMode.native')}</option>
           </select>
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t('authMode.help')}</p>
-          {!account.authMethod && <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">{t('authMode.legacy')}</p>}
+          <p className="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">{t('authMode.help')}</p>
+          {!account.authMethod && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{t('authMode.legacy')}</p>}
         </section>
         {reauthError && <Alert type="error">{reauthError}</Alert>}
         {needsCode && (
-          <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
             <label
               htmlFor="reauth-code"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
             >
               {t('accounts.detail.code')}
             </label>
@@ -256,13 +258,13 @@ export default function AccountDetail() {
                 onChange={(e) => setReauthCode(e.target.value.replace(/\s/g, ''))}
                 disabled={reauthing}
                 placeholder="000000"
-                className="min-h-11 w-full min-w-0 flex-1 rounded-xl border-0 bg-gray-100 px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-blue-500/40 disabled:opacity-60 dark:bg-gray-800 dark:text-white"
+                className="min-h-11 w-full min-w-0 flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 font-mono text-base tabular-nums text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 autoFocus
               />
               <button
                 onClick={handleReauth}
                 disabled={reauthing || !/^\d{6}$/.test(reauthCode)}
-                className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {reauthing && <Spinner />}
                 {t('accounts.detail.verify')}
@@ -271,11 +273,11 @@ export default function AccountDetail() {
           </section>
         )}
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={handleReauth}
             disabled={reauthing || needsCode}
-            className="flex min-h-11 items-center gap-2 rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {reauthing && <Spinner />}
             {t('accounts.detail.reauth')}
@@ -284,7 +286,7 @@ export default function AccountDetail() {
           {!showDelete ? (
             <button
               onClick={() => setShowDelete(true)}
-              className="min-h-11 rounded-full bg-red-50 px-5 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-100 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/70"
+              className="min-h-10 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/70 dark:bg-gray-900 dark:text-red-400 dark:hover:bg-red-950/40"
             >
               {t('accounts.detail.delete')}
             </button>
@@ -295,38 +297,38 @@ export default function AccountDetail() {
               </span>
               <button
                 onClick={handleDelete}
-                className="min-h-11 rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700"
+                className="min-h-10 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
               >
                 {t('accounts.detail.confirmDelete')}
               </button>
               <button
                 onClick={() => setShowDelete(false)}
-                className="min-h-11 rounded-full bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                className="min-h-10 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
               >
                 {t('accounts.detail.cancel')}
               </button>
             </div>
           )}
-        </div>
 
-        <button
-          onClick={() => navigate('/accounts')}
-          className="mt-2 inline-block min-h-11 rounded-full bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-        >
-          {t('accounts.detail.back')}
-        </button>
+          <button
+            onClick={() => navigate('/accounts')}
+            className="ml-auto min-h-10 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+          >
+            {t('accounts.detail.back')}
+          </button>
+        </div>
       </div>
     </PageContainer>
   );
 }
 
-function DetailRow({ label, value }: { label: string; value: string }) {
+function DetailRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="py-3 first:pt-0 last:pb-0">
-      <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">
+    <div className="py-3 first:pt-0 last:pb-0 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+      <dt className="shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400">
         {label}
       </dt>
-      <dd className="mt-0.5 text-sm text-gray-900 dark:text-white break-all">
+      <dd className={`mt-0.5 break-all text-sm text-gray-900 dark:text-white sm:mt-0 sm:text-right ${mono ? 'font-mono tabular-nums' : ''}`}>
         {value || '--'}
       </dd>
     </div>

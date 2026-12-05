@@ -611,9 +611,9 @@
   },
   "authMode": {
     "label": "Sign-in method",
-    "browser": "Browser SAP",
-    "native": "Server Anisette",
-    "help": "Browser SAP authenticates in your browser. Server Anisette sends sign-in data to this server. Modes never switch automatically.",
+    "browser": "Browser SAP (Recommended · Fast)",
+    "native": "Server Anisette (Compatibility · Slower)",
+    "help": "Browser SAP authenticates directly in your browser with fast store queries. Server Anisette emulates Apple frameworks on the server (slower). Modes never switch automatically.",
     "legacy": "This account is from an older version. Refresh sign-in to enable the selected method."
   }
 }

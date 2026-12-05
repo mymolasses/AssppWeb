@@ -147,9 +147,9 @@ export default function VersionHistory() {
         </div>
 
         {accounts.length > 0 && (
-          <div className="flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-end">
+          <div className="flex min-w-0 flex-col items-stretch gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {t('search.versions.account')}
               </label>
               <select
@@ -158,7 +158,7 @@ export default function VersionHistory() {
                   setSelectedAccount(e.target.value);
                   setSelectedAccountEmail(e.target.value);
                 }}
-                className="rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-base text-gray-900 dark:text-white w-full focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="min-h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               >
                 {accounts.map((a) => (
                   <option key={a.email} value={a.email}>
@@ -170,7 +170,7 @@ export default function VersionHistory() {
             <button
               onClick={loadVersions}
               disabled={loading || !account}
-              className="w-full shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
+              className="min-h-11 w-full shrink-0 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
             >
               {loading
                 ? t('search.versions.loading')
@@ -180,7 +180,7 @@ export default function VersionHistory() {
         )}
 
         {versions.length > 0 && (
-          <div className="min-w-0 divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+          <div className="min-w-0 divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
             {versions.map((versionId) => {
               const meta = versionMeta[versionId];
               const isLoadingMeta = loadingMeta[versionId];
@@ -192,11 +192,11 @@ export default function VersionHistory() {
                   className="flex min-w-0 items-center justify-between gap-3 p-4"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-900 [overflow-wrap:anywhere] dark:text-white">
+                    <p className="text-sm font-medium tabular-nums text-gray-900 [overflow-wrap:anywhere] dark:text-white">
                       {meta ? `v${meta.displayVersion}` : `ID: ${versionId}`}
                     </p>
                     {meta && (
-                      <p className="text-xs text-gray-500 [overflow-wrap:anywhere] dark:text-gray-400">
+                      <p className="mt-0.5 text-xs tabular-nums text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400">
                         {meta.dateSource === 'package' ? t('search.versions.packageDate') : t('search.versions.fileModifiedDate', 'IPA ZIP 修改日期')}
                         {': '}{new Date(meta.date).toLocaleDateString(undefined, { timeZone: 'UTC' })}
                       </p>
@@ -204,13 +204,13 @@ export default function VersionHistory() {
                     {!meta && !isLoadingMeta && (
                       <button
                         onClick={() => handleLoadMeta(versionId)}
-                        className="max-w-full py-1 text-left text-xs text-blue-600 [overflow-wrap:anywhere] transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                        className="mt-0.5 max-w-full py-0.5 text-left text-xs font-medium text-blue-600 [overflow-wrap:anywhere] transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                       >
                         {t('search.versions.loadDetails')}
                       </button>
                     )}
                     {!meta && isLoadingMeta && (
-                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
                         {t('search.versions.loading')}
                       </span>
                     )}
@@ -218,7 +218,7 @@ export default function VersionHistory() {
                   <button
                     onClick={() => handleDownloadVersion(versionId)}
                     disabled={isDownloading || downloadingVersion !== null}
-                    className="max-w-[45%] shrink-0 rounded-md bg-blue-600 px-3 py-2 text-center text-sm font-medium leading-tight text-white [overflow-wrap:anywhere] transition-colors hover:bg-blue-700 disabled:opacity-50"
+                    className="max-w-[45%] shrink-0 rounded-lg bg-blue-600 px-3.5 py-2 text-center text-sm font-medium leading-tight text-white [overflow-wrap:anywhere] transition-colors hover:bg-blue-700 disabled:opacity-50"
                   >
                     {isDownloading
                       ? t('search.versions.downloading')
