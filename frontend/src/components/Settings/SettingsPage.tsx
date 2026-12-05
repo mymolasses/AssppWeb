@@ -189,99 +189,102 @@ export default function SettingsPage() {
 
   return (
     <PageContainer title={t('settings.title')}>
-      <p className="mb-4 text-sm tabular-nums text-gray-600 dark:text-gray-400">AssppWeb v{APP_VERSION}</p>
-      <div className="min-w-0 space-y-6">
-        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
-            {t('settings.language.title')}
-          </h2>
-          <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="language"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-              >
-                {t('settings.language.label')}
-              </label>
-              <select
-                id="language"
-                value={i18n.resolvedLanguage || 'en-US'}
-                onChange={async (e) => {
-                  const newLang = e.target.value;
-                  await i18n.changeLanguage(newLang);
-                  addToast(t('settings.language.changed'), 'success');
-                }}
-                className="block min-w-0 max-w-full w-full truncate rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
-              >
-                <option value="en-US">English (US)</option>
-                <option value="zh-CN">简体中文</option>
-                <option value="zh-TW">繁體中文</option>
-                <option value="ja">日本語</option>
-                <option value="ko">한국어</option>
-                <option value="ru">Русский</option>
-              </select>
+      <p className="mb-5 text-sm tabular-nums text-[#6E6E73] dark:text-[#A1A1A6]">AssppWeb v{APP_VERSION}</p>
+      <div className="min-w-0 space-y-4 @3xl:space-y-6">
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+          <section className="bento-card min-w-0 p-5 sm:p-6 @3xl:col-span-4">
+            <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              {t('settings.language.title')}
+            </h2>
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="language"
+                  className="mb-1.5 block text-sm font-medium text-[#515154] dark:text-[#D1D1D6]"
+                >
+                  {t('settings.language.label')}
+                </label>
+                <select
+                  id="language"
+                  value={i18n.resolvedLanguage || 'en-US'}
+                  onChange={async (e) => {
+                    const newLang = e.target.value;
+                    await i18n.changeLanguage(newLang);
+                    addToast(t('settings.language.changed'), 'success');
+                  }}
+                  className="bento-field block w-full min-w-0 max-w-full truncate px-3.5 py-2.5 text-[15px] transition-colors"
+                >
+                  <option value="en-US">English (US)</option>
+                  <option value="zh-CN">简体中文</option>
+                  <option value="zh-TW">繁體中文</option>
+                  <option value="ja">日本語</option>
+                  <option value="ko">한국어</option>
+                  <option value="ru">Русский</option>
+                </select>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
-            {t('settings.defaults.title')}
-          </h2>
-          <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="country"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-              >
-                {t('settings.defaults.country')}
-              </label>
-              <select
-                id="country"
-                value={defaultCountry}
-                onChange={(e) => {
-                  setDefaultCountry(e.target.value);
-                  addToast(t('settings.defaults.countryChanged'), 'success');
-                }}
-                className="block min-w-0 max-w-full w-full truncate rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
-              >
-                {sortedCountries.map((code) => (
-                  <option key={code} value={code}>
-                    {t(`countries.${code}`, code)} ({code})
-                  </option>
-                ))}
-              </select>
+          <section className="bento-card min-w-0 p-5 sm:p-6 @3xl:col-span-8">
+            <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              {t('settings.defaults.title')}
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="country"
+                  className="mb-1.5 block text-sm font-medium text-[#515154] dark:text-[#D1D1D6]"
+                >
+                  {t('settings.defaults.country')}
+                </label>
+                <select
+                  id="country"
+                  value={defaultCountry}
+                  onChange={(e) => {
+                    setDefaultCountry(e.target.value);
+                    addToast(t('settings.defaults.countryChanged'), 'success');
+                  }}
+                  className="bento-field block w-full min-w-0 max-w-full truncate px-3.5 py-2.5 text-[15px] transition-colors"
+                >
+                  {sortedCountries.map((code) => (
+                    <option key={code} value={code}>
+                      {t(`countries.${code}`, code)} ({code})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="entity"
+                  className="mb-1.5 block text-sm font-medium text-[#515154] dark:text-[#D1D1D6]"
+                >
+                  {t('settings.defaults.entity')}
+                </label>
+                <select
+                  id="entity"
+                  value={defaultEntity}
+                  onChange={(e) => {
+                    setDefaultEntity(e.target.value as EntityType);
+                    addToast(t('settings.defaults.entityChanged'), 'success');
+                  }}
+                  className="bento-field block w-full min-w-0 max-w-full truncate px-3.5 py-2.5 text-[15px] transition-colors"
+                >
+                  {entityTypes.map((et) => (
+                    <option key={et.value} value={et.value}>
+                      {et.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div>
-              <label
-                htmlFor="entity"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                {t('settings.defaults.entity')}
-              </label>
-              <select
-                id="entity"
-                value={defaultEntity}
-                onChange={(e) => {
-                  setDefaultEntity(e.target.value as EntityType);
-                  addToast(t('settings.defaults.entityChanged'), 'success');
-                }}
-                className="block min-w-0 max-w-full w-full truncate rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3.5 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
-              >
-                {entityTypes.map((et) => (
-                  <option key={et.value} value={et.value}>
-                    {et.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
-            {t('settings.server.title')}
-          </h2>
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+          <section className="bento-card min-w-0 p-5 sm:p-6 @3xl:col-span-7">
+            <h2 className="mb-4 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              {t('settings.server.title')}
+            </h2>
           {serverInfo ? (
             <div className="min-w-0 space-y-6">
               <dl className="min-w-0 divide-y divide-gray-100 dark:divide-gray-800">
@@ -350,54 +353,57 @@ export default function SettingsPage() {
           )}
         </section>
 
-        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-2">
-            {t('settings.data.title')}
-          </h2>
-          <p className="mb-5 text-sm leading-6 text-gray-600 dark:text-gray-400">
-            {t('settings.data.description')}
-          </p>
+          <section className="bento-card flex min-w-0 flex-col justify-between p-5 sm:p-6 @3xl:col-span-5">
+            <div>
+              <h2 className="mb-2 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                {t('settings.data.title')}
+              </h2>
+              <p className="mb-5 text-sm leading-6 text-[#515154] dark:text-[#A1A1A6]">
+                {t('settings.data.description')}
+              </p>
 
-          <div className="mb-5 grid w-full min-w-0 grid-cols-2 gap-2.5 sm:max-w-sm">
+              <div className="mb-5 grid w-full min-w-0 grid-cols-2 gap-2.5">
+                <button
+                  onClick={() => setExportModalOpen(true)}
+                  className="bento-btn-primary w-full min-w-0 whitespace-normal break-words px-4 py-2 text-center text-sm transition-colors"
+                >
+                  {t('settings.data.exportBtn')}
+                </button>
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="bento-btn-secondary w-full min-w-0 whitespace-normal break-words px-4 py-2 text-center text-sm transition-colors"
+                >
+                  {t('settings.data.importBtn')}
+                </button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  accept=".enc,.backup,.txt,application/octet-stream,text/plain"
+                  onChange={handleFileSelect}
+                />
+              </div>
+            </div>
+
             <button
-              onClick={() => setExportModalOpen(true)}
-              className="min-h-10 w-full min-w-0 whitespace-normal break-words rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-blue-700"
+              onClick={() => {
+                if (!confirm(t('settings.data.confirm'))) return;
+                localStorage.clear();
+                indexedDB.deleteDatabase('asspp-accounts');
+                addToast(t('settings.data.cleared'), 'success');
+                setTimeout(() => {
+                  window.location.href = '/';
+                }, 1000);
+              }}
+              className="inline-flex min-h-11 w-full min-w-0 items-center justify-center whitespace-normal break-words rounded-full border border-red-500/25 bg-red-50/70 px-4 py-2 text-center text-sm font-medium text-red-600 transition-colors hover:bg-red-100/80 dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
             >
-              {t('settings.data.exportBtn')}
+              {t('settings.data.button')}
             </button>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="min-h-10 w-full min-w-0 whitespace-normal break-words rounded-lg border border-gray-300 bg-white px-4 py-2 text-center text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
-            >
-              {t('settings.data.importBtn')}
-            </button>
-            <input
-              type="file"
-              ref={fileInputRef}
-              className="hidden"
-              accept=".enc,.backup,.txt,application/octet-stream,text/plain"
-              onChange={handleFileSelect}
-            />
-          </div>
+          </section>
+        </div>
 
-          <button
-            onClick={() => {
-              if (!confirm(t('settings.data.confirm'))) return;
-              localStorage.clear();
-              indexedDB.deleteDatabase('asspp-accounts');
-              addToast(t('settings.data.cleared'), 'success');
-              setTimeout(() => {
-                window.location.href = '/';
-              }, 1000);
-            }}
-            className="min-h-10 w-full min-w-0 whitespace-normal break-words rounded-lg border border-red-200 bg-white px-4 py-2 text-center text-sm font-medium text-red-600 transition-colors hover:bg-red-50 sm:w-auto dark:border-red-900/70 dark:bg-gray-900 dark:text-red-400 dark:hover:bg-red-950/40"
-          >
-            {t('settings.data.button')}
-          </button>
-        </section>
-
-        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-2">
+        <section className="bento-card min-w-0 p-5 sm:p-6">
+          <h2 className="mb-2 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
             {t('settings.about.title')}
           </h2>
           <p className="text-sm leading-6 text-gray-600 dark:text-gray-400">

@@ -3,6 +3,16 @@ import { Reader, fromReader } from 'yauzl-promise';
 import bplistParser from 'bplist-parser';
 import plist from 'plist';
 
+const ZIP_TAIL_BYTES = 22 + 0xffff;
+
+type ByteRange = { start: number; length: number } | { suffix: number };
+
+class UnsupportedSuffixRangeError extends Error {
+  constructor(readonly finalUrl: string) {
+    super('Suffix Range not supported');
+  }
+}
+
 export function validateMetadataURL(value: string): void {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password ||
@@ -12,12 +22,18 @@ export function validateMetadataURL(value: string): void {
   }
 }
 
-async function fetchRange(url: string, start: number, length: number) {
+async function fetchRange(url: string, range: ByteRange, deadline: number) {
+  const rangeHeader = 'suffix' in range
+    ? `bytes=-${range.suffix}`
+    : `bytes=${range.start}-${range.start + range.length - 1}`;
   for (let redirects = 0; redirects <= 5; redirects++) {
     validateMetadataURL(url);
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) throw new Error('Package metadata read limit exceeded');
     const response = await fetch(url, {
-      headers: { Range: `bytes=${start}-${start + length - 1}`, 'Accept-Encoding': 'identity' },
-      redirect: 'manual', signal: AbortSignal.timeout(15000),
+      headers: { Range: rangeHeader, 'Accept-Encoding': 'identity' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(Math.min(15000, remainingMs)),
     });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       await response.body?.cancel();
@@ -26,15 +42,24 @@ async function fetchRange(url: string, start: number, length: number) {
       url = new URL(location, url).href;
       continue;
     }
+    if ('suffix' in range && (response.status === 200 || response.status === 416)) {
+      await response.body?.cancel();
+      throw new UnsupportedSuffixRangeError(url);
+    }
     const match = response.headers.get('content-range')?.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
     const encoding = response.headers.get('content-encoding');
-    if (response.status !== 206 || !match || Number(match[1]) !== start ||
-        Number(match[2]) !== start + length - 1 ||
-        !Number.isSafeInteger(Number(match[3])) || Number(match[3]) <= start + length - 1 ||
+    const start = match ? Number(match[1]) : NaN;
+    const end = match ? Number(match[2]) : NaN;
+    const size = match ? Number(match[3]) : NaN;
+    const expectedStart = 'suffix' in range ? Math.max(0, size - range.suffix) : range.start;
+    const expectedEnd = 'suffix' in range ? size - 1 : range.start + range.length - 1;
+    if (response.status !== 206 || !match || !Number.isSafeInteger(size) ||
+        size <= expectedEnd || start !== expectedStart || end !== expectedEnd ||
         (encoding !== null && encoding.toLowerCase() !== 'identity')) {
       await response.body?.cancel();
       throw new Error('Invalid package Range response');
     }
+    const length = expectedEnd - expectedStart + 1;
     const chunks: Buffer[] = [];
     let received = 0;
     if (!response.body) throw new Error('Empty package response');
@@ -44,18 +69,28 @@ async function fetchRange(url: string, start: number, length: number) {
       chunks.push(Buffer.from(chunk));
     }
     if (received !== length) throw new Error('Truncated package response');
-    return { data: Buffer.concat(chunks), size: Number(match[3]), finalUrl: url };
+    return { data: Buffer.concat(chunks), start, size, finalUrl: url };
   }
   throw new Error('Too many package redirects');
 }
 
 class PackageReader extends Reader {
-  private windowStart = 0;
-  private window = Buffer.alloc(0);
-  private remaining = 16 * 1024 * 1024;
-  private requests = 0;
-  private deadline = Date.now() + 60000;
-  constructor(private url: string, private size: number) { super(); }
+  private windowStart: number;
+  private window: Buffer;
+  private remaining: number;
+  private requests: number;
+  constructor(
+    private url: string,
+    private size: number,
+    private deadline: number,
+    initialWindow?: { start: number; data: Buffer },
+  ) {
+    super();
+    this.windowStart = initialWindow?.start ?? 0;
+    this.window = initialWindow?.data ?? Buffer.alloc(0);
+    this.remaining = 16 * 1024 * 1024 - this.window.length;
+    this.requests = initialWindow ? 1 : 0;
+  }
   async _read(start: number, length: number): Promise<Buffer> {
     if (start >= this.windowStart && start + length <= this.windowStart + this.window.length) {
       return this.window.subarray(start - this.windowStart, start - this.windowStart + length);
@@ -68,7 +103,7 @@ class PackageReader extends Reader {
     if (this.remaining < 0 || ++this.requests > 256 || Date.now() > this.deadline) {
       throw new Error('Package metadata read limit exceeded');
     }
-    const result = await fetchRange(this.url, start, fetched);
+    const result = await fetchRange(this.url, { start, length: fetched }, this.deadline);
     if (result.size !== this.size) throw new Error('Package size changed');
     this.url = result.finalUrl;
     this.windowStart = start;
@@ -118,9 +153,19 @@ export function metadataFromPlist(data: Buffer, modified: Date) {
 }
 
 export async function readRemoteVersionMetadata(url: string) {
-  const { size, finalUrl } = await fetchRange(url, 0, 1);
-  if (!Number.isSafeInteger(size) || size <= 0) throw new Error('Invalid package size');
-  const zip = await fromReader(new PackageReader(finalUrl, size), size);
+  const deadline = Date.now() + 60000;
+  let probe: { data: Buffer; start: number; size: number; finalUrl: string };
+  try {
+    probe = await fetchRange(url, { suffix: ZIP_TAIL_BYTES }, deadline);
+  } catch (err) {
+    if (!(err instanceof UnsupportedSuffixRangeError)) throw err;
+    probe = await fetchRange(err.finalUrl, { start: 0, length: 1 }, deadline);
+  }
+  if (!Number.isSafeInteger(probe.size) || probe.size <= 0) throw new Error('Invalid package size');
+  const zip = await fromReader(
+    new PackageReader(probe.finalUrl, probe.size, deadline, { start: probe.start, data: probe.data }),
+    probe.size,
+  );
   try {
     for await (const entry of zip) {
       if (!/^Payload\/[^/]+\.app\/Info\.plist$/.test(entry.filename)) continue;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.9 — 2026-12-06
+
+- Add a race-free, single-slot idle warm VM (`PrimeWorkerSlot` / `OpenForWorker`) in `asspp-sap-auth` that only refills under the worker permit when no foreground request is queued or running, recovering the ~1s `emulator.Open` latency without CPU contention.
+- Optimize remote iOS IPA metadata reading with a suffix Range probe (`bytes=-65557`) and cached tail window (with automatic `bytes=0-0` fallback), removing one Apple CDN round trip per version lookup.
+- Redesign the entire frontend in an Apple-style Light Bento aesthetic (`#F5F5F7` canvas, `rounded-3xl` white bento tiles with hairline borders, `#0071E3` Apple Blue accents, frosted-glass navigation chrome, and asymmetric 12-column Bento grids across Home, Accounts, Search, Product Detail, Version History, Downloads, Package Detail, and Settings) while preserving all existing functionality and dark mode support.
+
 ## 1.3.8 — 2026-12-06
 
 - Fix the `v1.3.7` 20-second regression on Apple Store version history and metadata lookups: remove `/wa/ent/download` from direct HTTP bypass and restrict direct bypass strictly to bodyless public `GET`/`HEAD` catalog requests so `XMLPayload` commerce POSTs are always plist-encoded by upstream `AppleMediaServices`.

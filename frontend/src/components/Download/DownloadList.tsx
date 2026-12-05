@@ -31,7 +31,7 @@ type SortMode = 'newest' | 'nameAsc' | 'nameDesc';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const headerActionClass =
-  'inline-flex h-10 min-w-0 items-center justify-center rounded-lg px-3.5 text-center text-sm font-medium leading-tight transition-colors';
+  'inline-flex min-h-10 min-w-0 items-center justify-center rounded-full px-4 text-center text-sm font-medium leading-tight transition-colors';
 
 export default function DownloadList() {
   const { t } = useTranslation();
@@ -266,14 +266,14 @@ export default function DownloadList() {
   return (
     <PageContainer>
       <div className="mb-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="min-w-0 text-2xl font-semibold leading-tight tracking-[-0.025em] text-gray-900 sm:text-[1.75rem] dark:text-white">
+        <h1 className="min-w-0 text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.028em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-[1.75rem]">
           {t('downloads.title')}
         </h1>
         <div className="grid min-w-0 grid-cols-3 gap-2 sm:flex sm:shrink-0">
           <button
             onClick={handleCheckAllUpdates}
             disabled={checkingAll}
-            className={`${headerActionClass} border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800`}
+            className={`${headerActionClass} border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-[#EBEBEF] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-[#2C2C2E]`}
           >
             <span className="truncate">
               {checkingAll
@@ -283,13 +283,13 @@ export default function DownloadList() {
           </button>
           <Link
             to="/downloads/add"
-            className={`${headerActionClass} border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950`}
+            className={`${headerActionClass} border border-[#0071E3]/20 bg-[#0071E3]/[0.08] text-[#0062C7] hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF] dark:hover:bg-[#2997FF]/[0.2]`}
           >
             <span className="truncate">{t('downloads.new')}</span>
           </Link>
           <Link
             to="/downloads/upload"
-            className={`${headerActionClass} bg-blue-600 text-white hover:bg-blue-700`}
+            className={`${headerActionClass} bg-[#0071E3] text-white hover:shadow-[0_0_0_3px_rgb(0_119_237_/_0.25)]`}
           >
             <span className="truncate">
               {t('downloads.upload.button')}
@@ -298,7 +298,7 @@ export default function DownloadList() {
         </div>
       </div>
 
-      <div className="mb-5 rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-gray-900">
+      <div className="bento-card mb-5 p-4 sm:p-5">
         <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.85fr)_minmax(0,0.9fr)_auto]">
           <FilterSelect
             label={t('downloads.filters.account')}
@@ -348,11 +348,11 @@ export default function DownloadList() {
           </FilterSelect>
 
           <div className="col-span-2 flex min-w-0 flex-col justify-end lg:col-span-1">
-            <span className="mb-1.5 hidden truncate text-xs font-medium text-gray-600 dark:text-gray-400 lg:block">
+            <span className="mb-1.5 hidden truncate text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6] lg:block">
               {t('downloads.view.label')}
             </span>
             <div
-              className="grid h-10 w-full grid-cols-2 rounded-lg border border-gray-200 bg-gray-50 p-0.5 dark:border-gray-700 dark:bg-gray-800 lg:w-auto"
+              className="grid h-11 w-full grid-cols-2 rounded-full border border-black/[0.06] bg-[#F5F5F7] p-1 dark:border-white/[0.08] dark:bg-[#2C2C2E] lg:w-auto"
               role="group"
               aria-label={t('downloads.view.label')}
             >
@@ -362,10 +362,10 @@ export default function DownloadList() {
                   type="button"
                   onClick={() => setViewMode(mode)}
                   aria-pressed={viewMode === mode}
-                  className={`min-w-0 rounded-md px-3 text-xs font-medium transition-colors ${
+                  className={`min-w-0 rounded-full px-3.5 text-xs font-medium transition-colors ${
                     viewMode === mode
-                      ? 'bg-white text-gray-900 shadow-xs dark:bg-gray-700 dark:text-white'
-                      : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
+                      ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-[#1C1C1E] dark:text-[#F5F5F7]'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
                   }`}
                 >
                   {t(`downloads.view.${mode}`)}
@@ -380,7 +380,7 @@ export default function DownloadList() {
         role="note"
         aria-label={t('downloads.warning')}
         title={t('downloads.warning')}
-        className="mb-5 min-w-0 max-w-full rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-center text-xs leading-5 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300"
+        className="mb-5 min-w-0 max-w-full rounded-2xl border border-amber-500/25 bg-amber-50/90 px-4 py-2.5 text-center text-xs leading-5 text-amber-800 dark:border-amber-500/25 dark:bg-amber-950/35 dark:text-amber-300"
       >
         <span aria-hidden="true" className="block xl:hidden">
           {t('downloads.warningShort')}
@@ -415,10 +415,10 @@ export default function DownloadList() {
           {t('downloads.loading')}
         </div>
       ) : sortedTasks.length === 0 ? (
-        <div className="my-4 flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 px-6 py-16 text-center dark:border-gray-800 dark:bg-gray-900/30">
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-white dark:bg-gray-900">
+        <div className="bento-empty my-4 flex flex-col items-center justify-center px-6 py-16 text-center">
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E]">
             <svg
-              className="h-8 w-8 text-blue-600 dark:text-blue-400"
+              className="h-8 w-8 text-[#0071E3] dark:text-[#2997FF]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -496,8 +496,8 @@ export default function DownloadList() {
         <div
           className={
             viewMode === 'compact'
-              ? 'grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6'
-              : 'space-y-3'
+              ? 'grid grid-cols-3 gap-3.5 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6'
+              : 'grid grid-cols-1 gap-4 @3xl:grid-cols-2'
           }
         >
           {sortedTasks.map((task) => (
@@ -578,7 +578,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full min-w-0 truncate rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-900 outline-none transition-colors focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-blue-400 dark:focus:bg-gray-900"
+        className="bento-field w-full min-w-0 truncate px-3 text-sm transition-colors"
       >
         {children}
       </select>

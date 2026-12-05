@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 
 const styles = {
   error:
-    'border-red-200/80 bg-red-50/90 text-red-700 shadow-sm shadow-red-950/5 dark:border-red-900/70 dark:bg-red-950/45 dark:text-red-300 dark:shadow-none',
+    'border-red-500/20 bg-red-50/90 text-red-700 dark:border-red-500/25 dark:bg-red-950/40 dark:text-red-300',
   success:
-    'border-green-200/80 bg-green-50/90 text-green-700 shadow-sm shadow-green-950/5 dark:border-green-900/70 dark:bg-green-950/45 dark:text-green-300 dark:shadow-none',
+    'border-green-600/20 bg-green-50/90 text-green-800 dark:border-green-500/25 dark:bg-green-950/40 dark:text-green-300',
   warning:
-    'border-amber-200/80 bg-amber-50/90 text-amber-700 shadow-sm shadow-amber-950/5 dark:border-amber-900/70 dark:bg-amber-950/45 dark:text-amber-300 dark:shadow-none',
+    'border-amber-500/25 bg-amber-50/90 text-amber-800 dark:border-amber-500/25 dark:bg-amber-950/40 dark:text-amber-300',
 } as const;
 
 export default function Alert({

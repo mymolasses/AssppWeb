@@ -24,7 +24,7 @@ export default function AddAccountForm() {
   const [authCookies, setAuthCookies] = useState<Cookie[]>([]);
   const [loading, setLoading] = useState(false);
   const inputClassName =
-    'block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400 dark:focus:bg-gray-900';
+    'bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-55';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,9 +67,9 @@ export default function AddAccountForm() {
 
   return (
     <PageContainer title={t('accounts.addForm.title')}>
-      <div className="max-w-2xl">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <section className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
+      <div className="max-w-[42rem]">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <section className="bento-card space-y-5 p-5 sm:p-7">
             <div>
               <label
                 htmlFor="email"
@@ -138,7 +138,7 @@ export default function AddAccountForm() {
                   type="button"
                   onClick={() => setDeviceId(generateDeviceId())}
                   disabled={loading || needsCode}
-                  className="min-h-11 w-full shrink-0 whitespace-normal rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:whitespace-nowrap dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                  className="bento-btn-secondary w-full shrink-0 whitespace-normal px-4 py-2 text-sm transition-colors sm:w-auto sm:whitespace-nowrap"
                 >
                   {t('accounts.addForm.randomize')}
                 </button>
@@ -179,7 +179,7 @@ export default function AddAccountForm() {
             <button
               type="submit"
               disabled={loading || (needsCode && !/^\d{6}$/.test(code))}
-              className="flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="bento-btn-primary gap-2 px-6 py-2.5 text-[15px] transition-colors disabled:cursor-not-allowed"
             >
               {loading && <Spinner />}
               {needsCode
@@ -190,7 +190,7 @@ export default function AddAccountForm() {
               type="button"
               onClick={() => navigate('/accounts')}
               disabled={loading}
-              className="min-h-10 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+              className="bento-btn-secondary px-5 py-2.5 text-[15px] transition-colors"
             >
               {t('accounts.addForm.cancel')}
             </button>

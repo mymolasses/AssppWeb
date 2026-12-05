@@ -69,19 +69,49 @@ describe('IPA version dates', () => {
     zip.addFile('Payload/App.app/padding', randomBytes(200000));
     const data = zip.toBuffer();
     const fetchMock = vi.fn(async (_url, options) => {
-      const match = options.headers.Range.match(/^bytes=(\d+)-(\d+)$/)!;
+      const range = options.headers.Range as string;
+      const suffixMatch = range.match(/^bytes=-(\d+)$/);
+      if (suffixMatch) {
+        const suffix = Number(suffixMatch[1]);
+        const start = Math.max(0, data.length - suffix);
+        const end = data.length - 1;
+        return new Response(data.subarray(start, end + 1), { status: 206, headers: { 'Content-Range': `bytes ${start}-${end}/${data.length}` } });
+      }
+      const match = range.match(/^bytes=(\d+)-(\d+)$/)!;
       const start = Number(match[1]);
       const end = Number(match[2]);
       return new Response(data.subarray(start, end + 1), { status: 206, headers: { 'Content-Range': `bytes ${start}-${end}/${data.length}` } });
     });
     vi.stubGlobal('fetch', fetchMock);
     expect(await readRemoteVersionMetadata('https://apps.apple.com/test.ipa')).toEqual({ displayVersion: '4.0', date: modified.toISOString(), dateSource: 'file-modified' });
-    expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
+    expect(fetchMock.mock.calls[0][1].headers.Range).toBe('bytes=-65557');
     const requestedBytes = fetchMock.mock.calls.reduce((sum, [, options]) => {
-      const [, start, end] = options.headers.Range.match(/^bytes=(\d+)-(\d+)$/)!;
+      const range = options.headers.Range as string;
+      const suffixMatch = range.match(/^bytes=-(\d+)$/);
+      if (suffixMatch) return sum + Math.min(data.length, Number(suffixMatch[1]));
+      const [, start, end] = range.match(/^bytes=(\d+)-(\d+)$/)!;
       return sum + Number(end) - Number(start) + 1;
     }, 0);
     expect(requestedBytes).toBeLessThan(data.length);
+  });
+  it('falls back to bytes=0-0 when suffix Range returns 416', async () => {
+    const zip = new AdmZip();
+    zip.addFile('Payload/App.app/Info.plist', Buffer.from(plist.build({ CFBundleShortVersionString: '5.0' })));
+    zip.getEntry('Payload/App.app/Info.plist')!.header.time = new Date(2020, 0, 2, 3, 4, 6);
+    const data = zip.toBuffer();
+    const fetchMock = vi.fn(async (_url, options) => {
+      const range = options.headers.Range as string;
+      if (range.startsWith('bytes=-')) return new Response(null, { status: 416 });
+      const [, start, end] = range.match(/^bytes=(\d+)-(\d+)$/)!;
+      return new Response(data.subarray(Number(start), Number(end) + 1), {
+        status: 206,
+        headers: { 'Content-Range': `bytes ${start}-${end}/${data.length}` },
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await readRemoteVersionMetadata('https://apps.apple.com/test.ipa')).toEqual({ displayVersion: '5.0', date: modified.toISOString(), dateSource: 'file-modified' });
+    expect(fetchMock.mock.calls[0][1].headers.Range).toBe('bytes=-65557');
+    expect(fetchMock.mock.calls[1][1].headers.Range).toBe('bytes=0-0');
   });
   it('rejects servers which ignore Range', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('whole IPA', { status: 200 })));

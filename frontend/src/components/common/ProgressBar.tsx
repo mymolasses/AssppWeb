@@ -16,10 +16,10 @@ export default function ProgressBar({ progress, className = '', label }: Progres
       aria-valuenow={Math.round(clamped)}
       aria-valuetext={`${Math.round(clamped)}%`}
       aria-label={label}
-      className={`h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800 ${className}`}
+      className={`h-2 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1] ${className}`}
     >
       <div
-        className="h-full rounded-full bg-blue-600 transition-[width] duration-300 ease-out dark:bg-blue-500"
+        className="h-full rounded-full bg-[#0071E3] transition-[width] duration-300 ease-out dark:bg-[#2997FF]"
         style={{ width: `${clamped}%` }}
       />
     </div>

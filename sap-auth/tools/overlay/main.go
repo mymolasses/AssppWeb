@@ -56,6 +56,7 @@ func main() {
 	_ = os.Remove(filepath.Join(target, "internal", "store", "asspp_fast_test.go"))
 	for _, extra := range [][2]string{
 		{"bridge/backend_fast.go.txt", filepath.Join("internal", "store", "asspp_fast.go")},
+		{"bridge/warm_slot.go.txt", filepath.Join("internal", "store", "emulator", "asspp_warm_slot.go")},
 	} {
 		content, readErr := os.ReadFile(extra[0])
 		if readErr != nil {
@@ -74,6 +75,11 @@ func main() {
 		filepath.Join(target, "internal", "store", "backend.go"),
 		"\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\", Timeout: request.Timeout})(direct)",
 		"\t\tif e.operation == \"bag-direct\" {\n\t\t\treturn CachedBagFetch(direct, func() (*http.Response, error) {\n\t\t\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\", Timeout: request.Timeout})(direct)\n\t\t\t})\n\t\t}\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: e.operation, Timeout: request.Timeout})(direct)",
+	)
+	patchFile(
+		filepath.Join(target, "internal", "store", "backend.go"),
+		"\tguest, err := emulator.Open(ctx, image, prepared)",
+		"\tguest, err := emulator.OpenForWorker(ctx, image, prepared)",
 	)
 	for _, name := range []string{"mod", "sum"} {
 		data, err = os.ReadFile("go." + name)

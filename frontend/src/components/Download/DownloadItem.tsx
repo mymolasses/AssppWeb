@@ -41,17 +41,17 @@ export default function DownloadItem({
       <Link
         to={detailsHref}
         title={displayName}
-        className="group flex min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-3 text-center transition-colors hover:border-blue-300 hover:bg-blue-50/50 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-800 dark:hover:bg-blue-950/20"
+        className="bento-card group flex min-w-0 flex-col items-center p-3.5 text-center transition-colors hover:border-[#0071E3]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] dark:hover:border-[#2997FF]/35"
       >
         <AppIcon
           url={task.software.artworkUrl}
           name={displayName}
           size="lg"
         />
-        <span className="mt-2 w-full truncate text-sm font-semibold text-gray-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+        <span className="mt-2.5 w-full truncate text-sm font-semibold text-[#1D1D1F] group-hover:text-[#0062C7] dark:text-[#F5F5F7] dark:group-hover:text-[#2997FF]">
           {displayName}
         </span>
-        <span className="mt-1 w-full truncate text-xs text-gray-500 dark:text-gray-400">
+        <span className="mt-1 w-full truncate text-xs tabular-nums text-[#6E6E73] dark:text-[#A1A1A6]">
           v{task.software.version} · {regionLabel}
         </span>
       </Link>
@@ -59,7 +59,7 @@ export default function DownloadItem({
   }
 
   return (
-    <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+    <article className="bento-card flex min-w-0 flex-col p-5">
       <div className="flex min-w-0 items-start gap-3">
         <AppIcon
           url={task.software.artworkUrl}
@@ -139,12 +139,12 @@ export default function DownloadItem({
           </div>
         )}
 
-      <div className="mt-3 grid min-w-0 grid-cols-2 gap-2">
+      <div className="mt-auto grid min-w-0 grid-cols-2 gap-2 pt-3.5">
         {isActive ? (
           <button
             type="button"
             onClick={() => onPause(task.id)}
-            className="min-h-10 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="bento-btn-secondary min-h-10 min-w-0 px-3 py-2 text-xs transition-colors"
           >
             {t('downloads.package.pause')}
           </button>
@@ -152,14 +152,14 @@ export default function DownloadItem({
           <button
             type="button"
             onClick={() => onResume(task.id)}
-            className="min-h-10 min-w-0 rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-950"
+            className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/[0.08] px-3 py-2 text-xs font-medium text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]"
           >
             {t('downloads.package.resume')}
           </button>
         ) : (
           <Link
             to={detailsHref}
-            className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-center text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="bento-btn-secondary min-h-10 min-w-0 px-3 py-2 text-center text-xs transition-colors"
           >
             {t('downloads.package.title')}
           </Link>
@@ -167,7 +167,7 @@ export default function DownloadItem({
         {task.canManage !== false && <button
           type="button"
           onClick={() => onDelete(task.id)}
-          className="min-h-10 min-w-0 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
+          className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-full border border-red-500/20 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-100/80 dark:border-red-500/25 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
         >
           {t('downloads.package.delete')}
         </button>}
@@ -178,13 +178,13 @@ export default function DownloadItem({
 
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-lg bg-gray-50 px-2.5 py-2 dark:bg-gray-800/60">
-      <dt className="truncate text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
+    <div className="bento-subcard min-w-0 px-3 py-2">
+      <dt className="truncate text-[10px] font-medium uppercase tracking-wide text-[#6E6E73] dark:text-[#A1A1A6]">
         {label}
       </dt>
       <dd
         title={value}
-        className="mt-0.5 truncate text-xs font-medium tabular-nums text-gray-800 dark:text-gray-200"
+        className="mt-0.5 truncate text-xs font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]"
       >
         {value}
       </dd>

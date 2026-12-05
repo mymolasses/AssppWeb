@@ -101,6 +101,7 @@ func (fixedMachine) ReadPassword(int) ([]byte, error) { return nil, errors.New("
 func main() {
 	encoder := json.NewEncoder(os.Stdout)
 	if len(os.Args) > 1 && os.Args[1] == "--worker" {
+		defer closeWorkerVM()
 		scanner := bufio.NewScanner(os.Stdin)
 		scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
 		for scanner.Scan() {
@@ -113,7 +114,12 @@ func main() {
 				_ = encoder.Encode(response{Error: "invalid request"})
 				continue
 			}
-			resp := handleRequest(payload)
+			var resp response
+			if payload.Operation == "warmup-vm" {
+				resp = warmupWorkerVM()
+			} else {
+				resp = handleRequest(payload)
+			}
 			resp.ID = payload.ID
 			_ = encoder.Encode(resp)
 		}

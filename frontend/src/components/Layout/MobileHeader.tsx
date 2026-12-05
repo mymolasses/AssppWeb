@@ -7,21 +7,19 @@ export default function MobileHeader() {
 
   return (
     <>
-      {/* Use fixed instead of sticky to prevent PWA overscroll gap, with safe-top / 使用 fixed 替代 sticky 防止 PWA 下拉出现空白缝隙，保留 safe-top */}
-      <header className="safe-top fixed left-0 right-0 top-0 z-40 w-full border-b border-gray-200/70 bg-gray-50/82 shadow-[0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-2xl backdrop-saturate-150 transition-colors duration-200 dark:border-gray-800/80 dark:bg-gray-950/82 dark:shadow-[0_1px_0_rgba(255,255,255,0.025)] md:hidden">
+      <header className="safe-top fixed left-0 right-0 top-0 z-40 w-full border-b border-black/[0.06] bg-white/80 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#1C1C1E]/80 md:hidden">
         <div className="grid h-14 grid-cols-[2.25rem_1fr_2.25rem] items-center gap-2 px-4">
           <img
             src="/icon-192x192.png"
             alt=""
-            className="h-7 w-7 rounded-[8px] shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+            className="h-7 w-7 rounded-[8px] ring-1 ring-black/[0.08] dark:ring-white/10"
           />
-          <h1 className="truncate text-center text-[17px] font-semibold tracking-[-0.015em] text-gray-900 dark:text-white">
+          <h1 className="truncate text-center text-[17px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7]">
             Asspp Web
           </h1>
           <ThemeToggle />
         </div>
       </header>
-      {/* Spacer to occupy the space of the fixed header in the document flow / 为 fixed 定位的顶栏提供占位，防止下方内容被遮挡 */}
       <div className="md:hidden safe-top">
         <div className="h-14" />
       </div>
@@ -43,7 +41,7 @@ function ThemeToggle() {
     <button
       type="button"
       onClick={cycleTheme}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-white/75 text-blue-600 shadow-sm ring-1 ring-gray-200/70 transition-colors hover:bg-white active:bg-gray-100 dark:bg-gray-800/75 dark:text-blue-400 dark:ring-gray-700/80 dark:hover:bg-gray-800 dark:active:bg-gray-700"
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.06] bg-[#F5F5F7] text-[#0071E3] transition-colors hover:bg-[#EBEBEF] dark:border-white/[0.08] dark:bg-[#2C2C2E] dark:text-[#2997FF] dark:hover:bg-[#3A3A3C]"
       title={t(`theme.${theme}`)}
     >
       {theme === 'light' && <SunIcon className="h-[18px] w-[18px]" />}

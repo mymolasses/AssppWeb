@@ -187,119 +187,149 @@ export default function AccountDetail() {
 
   return (
     <PageContainer title={t('accounts.detail.title')}>
-      <div className="max-w-2xl space-y-6">
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
-          <dl className="divide-y divide-gray-100 dark:divide-gray-800">
-            <DetailRow label={t('authMode.label')} value={account.authMethod ? t('authMode.' + account.authMethod) : t('authMode.native')} />
-            <DetailRow
-              label={t('accounts.detail.name')}
-              value={`${account.firstName} ${account.lastName}`}
-            />
-            <DetailRow
-              label={t('accounts.detail.email')}
-              value={account.email}
-            />
-            <DetailRow
-              label={t('accounts.detail.appleId')}
-              value={account.appleId || account.email}
-            />
-            <DetailRow
-              label={t('accounts.detail.storeRegion')}
-              value={displayRegion}
-            />
-            <DetailRow
-              label={t('accounts.detail.dsid')}
-              value={account.directoryServicesIdentifier}
-              mono
-            />
-            <DetailRow
-              label={t('accounts.detail.deviceId')}
-              value={account.deviceIdentifier}
-              mono
-            />
-            {account.pod && (
-              <DetailRow label={t('accounts.detail.pod')} value={account.pod} mono />
-            )}
-          </dl>
-        </section>
-        {reauthError && <Alert type="error">{reauthError}</Alert>}
-        {needsCode && (
-          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
-            <label
-              htmlFor="reauth-code"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
-              {t('accounts.detail.code')}
-            </label>
-            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-              <input
-                id="reauth-code"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                value={reauthCode}
-                onChange={(e) => setReauthCode(e.target.value.replace(/\s/g, ''))}
-                disabled={reauthing}
-                placeholder="000000"
-                className="min-h-11 w-full min-w-0 flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 font-mono text-base tabular-nums text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                autoFocus
-              />
-              <button
-                onClick={handleReauth}
-                disabled={reauthing || !/^\d{6}$/.test(reauthCode)}
-                className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {reauthing && <Spinner />}
-                {t('accounts.detail.verify')}
-              </button>
+      <div className="space-y-4 @3xl:space-y-6">
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+          <section className="bento-card p-5 sm:p-6 @3xl:col-span-7">
+            <div className="mb-5 flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0071E3]/[0.1] text-lg font-semibold text-[#0062C7] dark:bg-[#2997FF]/[0.16] dark:text-[#2997FF]">
+                {(account.firstName || account.email).charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <h2 className="truncate text-[17px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {account.firstName} {account.lastName}
+                </h2>
+                <p className="truncate text-sm text-[#515154] dark:text-[#A1A1A6]">
+                  {account.email}
+                </p>
+              </div>
             </div>
+            <dl className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+              <DetailRow
+                label={t('authMode.label')}
+                value={account.authMethod ? t('authMode.' + account.authMethod) : t('authMode.native')}
+              />
+              <DetailRow
+                label={t('accounts.detail.name')}
+                value={`${account.firstName} ${account.lastName}`}
+              />
+              <DetailRow
+                label={t('accounts.detail.email')}
+                value={account.email}
+              />
+              <DetailRow
+                label={t('accounts.detail.appleId')}
+                value={account.appleId || account.email}
+              />
+              <DetailRow
+                label={t('accounts.detail.storeRegion')}
+                value={displayRegion}
+              />
+            </dl>
           </section>
-        )}
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            onClick={handleReauth}
-            disabled={reauthing || needsCode}
-            className="flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {reauthing && <Spinner />}
-            {t('accounts.detail.reauth')}
-          </button>
+          <section className="bento-card flex flex-col justify-between p-5 sm:p-6 @3xl:col-span-5">
+            <dl className="space-y-3">
+              <IdentifierTile
+                label={t('accounts.detail.dsid')}
+                value={account.directoryServicesIdentifier}
+              />
+              <IdentifierTile
+                label={t('accounts.detail.deviceId')}
+                value={account.deviceIdentifier}
+              />
+              {account.pod && (
+                <IdentifierTile
+                  label={t('accounts.detail.pod')}
+                  value={account.pod}
+                />
+              )}
+            </dl>
+          </section>
+        </div>
 
-          {!showDelete ? (
-            <button
-              onClick={() => setShowDelete(true)}
-              className="min-h-10 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/70 dark:bg-gray-900 dark:text-red-400 dark:hover:bg-red-950/40"
-            >
-              {t('accounts.detail.delete')}
-            </button>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-gray-600 dark:text-gray-400">
-                {t('accounts.detail.areYouSure')}
-              </span>
-              <button
-                onClick={handleDelete}
-                className="min-h-10 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+        {reauthError && <Alert type="error">{reauthError}</Alert>}
+
+        <section className="bento-card space-y-5 p-5 sm:p-6">
+          {needsCode && (
+            <div>
+              <label
+                htmlFor="reauth-code"
+                className="mb-1.5 block text-sm font-medium text-[#515154] dark:text-[#D1D1D6]"
               >
-                {t('accounts.detail.confirmDelete')}
-              </button>
-              <button
-                onClick={() => setShowDelete(false)}
-                className="min-h-10 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
-              >
-                {t('accounts.detail.cancel')}
-              </button>
+                {t('accounts.detail.code')}
+              </label>
+              <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+                <input
+                  id="reauth-code"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={reauthCode}
+                  onChange={(e) => setReauthCode(e.target.value.replace(/\s/g, ''))}
+                  disabled={reauthing}
+                  placeholder="000000"
+                  className="bento-field w-full min-w-0 flex-1 px-3.5 py-2.5 font-mono text-base tabular-nums transition-colors disabled:opacity-55"
+                  autoFocus
+                />
+                <button
+                  onClick={handleReauth}
+                  disabled={reauthing || !/^\d{6}$/.test(reauthCode)}
+                  className="bento-btn-primary shrink-0 gap-2 px-5 py-2.5 text-sm transition-colors disabled:cursor-not-allowed"
+                >
+                  {reauthing && <Spinner />}
+                  {t('accounts.detail.verify')}
+                </button>
+              </div>
             </div>
           )}
 
-          <button
-            onClick={() => navigate('/accounts')}
-            className="ml-auto min-h-10 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
-          >
-            {t('accounts.detail.back')}
-          </button>
-        </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={handleReauth}
+              disabled={reauthing || needsCode}
+              className="bento-btn-primary gap-2 px-5 py-2.5 text-sm transition-colors disabled:cursor-not-allowed"
+            >
+              {reauthing && <Spinner />}
+              {t('accounts.detail.reauth')}
+            </button>
+
+            <button
+              onClick={() => navigate('/accounts')}
+              className="bento-btn-secondary px-5 py-2.5 text-sm transition-colors"
+            >
+              {t('accounts.detail.back')}
+            </button>
+
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {!showDelete ? (
+                <button
+                  onClick={() => setShowDelete(true)}
+                  className="inline-flex min-h-11 items-center rounded-full border border-red-500/25 bg-red-50/70 px-5 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-100/80 dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
+                >
+                  {t('accounts.detail.delete')}
+                </button>
+              ) : (
+                <>
+                  <span className="text-sm text-[#515154] dark:text-[#A1A1A6]">
+                    {t('accounts.detail.areYouSure')}
+                  </span>
+                  <button
+                    onClick={handleDelete}
+                    className="inline-flex min-h-11 items-center rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                  >
+                    {t('accounts.detail.confirmDelete')}
+                  </button>
+                  <button
+                    onClick={() => setShowDelete(false)}
+                    className="bento-btn-secondary px-4 py-2.5 text-sm transition-colors"
+                  >
+                    {t('accounts.detail.cancel')}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
       </div>
     </PageContainer>
   );
@@ -308,10 +338,23 @@ export default function AccountDetail() {
 function DetailRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="py-3 first:pt-0 last:pb-0 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
-      <dt className="shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400">
+      <dt className="shrink-0 text-sm font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
         {label}
       </dt>
-      <dd className={`mt-0.5 break-all text-sm text-gray-900 dark:text-white sm:mt-0 sm:text-right ${mono ? 'font-mono tabular-nums' : ''}`}>
+      <dd className={`mt-0.5 break-all text-sm text-[#1D1D1F] dark:text-[#F5F5F7] sm:mt-0 sm:text-right ${mono ? 'font-mono tabular-nums' : ''}`}>
+        {value || '--'}
+      </dd>
+    </div>
+  );
+}
+
+function IdentifierTile({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="bento-subcard px-4 py-3">
+      <dt className="text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
+        {label}
+      </dt>
+      <dd className="mt-1 break-all font-mono text-sm font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
         {value || '--'}
       </dd>
     </div>

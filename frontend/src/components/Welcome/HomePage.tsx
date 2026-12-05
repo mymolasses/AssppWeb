@@ -67,92 +67,85 @@ export default function HomePage() {
 
   return (
     <PageContainer>
-      <div className="space-y-6 pb-4">
-        <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-8">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="space-y-4 pb-4 @3xl:space-y-6">
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+          <section className="bento-card flex flex-col justify-between p-6 sm:p-8 @3xl:col-span-8">
             <div className="max-w-xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 dark:border-blue-900/70 dark:bg-blue-950/70 dark:text-blue-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
-                <span className="tabular-nums">App Store · AssppWeb v{APP_VERSION}</span>
-              </div>
-              <h1 className="text-2xl font-semibold leading-tight tracking-[-0.025em] text-gray-900 dark:text-white sm:text-3xl">
+              <p className="text-xs font-medium tracking-wide text-[#6E6E73] tabular-nums dark:text-[#A1A1A6]">
+                App Store · AssppWeb v{APP_VERSION}
+              </p>
+              <h1 className="mt-3 text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-[2.125rem]">
                 {t('home.welcome')}
               </h1>
-              <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300 sm:text-base">
+              <p className="mt-3 text-[15px] leading-[1.55] text-[#515154] dark:text-[#D1D1D6]">
                 {t('home.subtitle')}
               </p>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to={primaryAction.to}
-                className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus-visible:ring-offset-gray-900"
+                className="bento-btn-primary gap-2 px-6 py-2.5 text-[15px] transition-colors"
               >
                 {primaryAction.label}
                 <ArrowRightIcon />
               </Link>
+              <Link
+                to="/downloads"
+                className="bento-btn-secondary px-5 py-2.5 text-[15px] transition-colors"
+              >
+                {t('home.actions.viewDownloads')}
+              </Link>
             </div>
+          </section>
 
-            <div
-              aria-hidden="true"
-              className="hidden w-56 shrink-0 grid-cols-2 gap-3 rounded-2xl border border-gray-200/80 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-950/60 lg:grid"
-            >
-              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-white text-blue-600 dark:border-gray-800 dark:bg-gray-900 dark:text-blue-400">
-                <SearchGlyph className="h-8 w-8" />
-              </div>
-              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-white text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-                <AccountGlyph className="h-8 w-8" />
-              </div>
-              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-white text-emerald-600 dark:border-gray-800 dark:bg-gray-900 dark:text-emerald-400">
-                <DownloadGlyph className="h-8 w-8" />
-              </div>
-              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-blue-50/70 text-xl font-semibold text-blue-700 dark:border-gray-800 dark:bg-blue-950/50 dark:text-blue-300">
-                IPA
-              </div>
-            </div>
-          </div>
-        </section>
+          <section
+            aria-label={t('home.welcome')}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3 @3xl:col-span-4 @3xl:grid-cols-1"
+          >
+            <StatTile
+              to="/accounts"
+              icon={<AccountGlyph className="h-5 w-5" />}
+              iconClassName="bg-[#0071E3]/[0.1] text-[#0071E3] dark:bg-[#2997FF]/[0.16] dark:text-[#2997FF]"
+              label={t('home.stats.accounts')}
+              value={stats.accounts}
+            />
+            <StatTile
+              to="/downloads"
+              icon={<DownloadGlyph className="h-5 w-5" />}
+              iconClassName="bg-[#F5F5F7] text-[#1D1D1F] dark:bg-[#2C2C2E] dark:text-[#F5F5F7]"
+              label={t('home.stats.downloads')}
+              value={stats.downloads}
+            />
+            <StatTile
+              to="/downloads"
+              icon={<PackageGlyph className="h-5 w-5" />}
+              iconClassName="bg-emerald-500/[0.12] text-emerald-700 dark:bg-emerald-400/[0.16] dark:text-emerald-300"
+              label={t('home.stats.packages')}
+              value={stats.packages}
+            />
+          </section>
+        </div>
 
-        <section aria-label={t('home.welcome')} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard
-            to="/accounts"
-            icon={<AccountGlyph className="h-5 w-5" />}
-            iconClassName="bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400"
-            label={t('home.stats.accounts')}
-            value={stats.accounts}
-          />
-          <StatCard
-            to="/downloads"
-            icon={<DownloadGlyph className="h-5 w-5" />}
-            iconClassName="bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-            label={t('home.stats.downloads')}
-            value={stats.downloads}
-          />
-          <StatCard
-            to="/downloads"
-            icon={<PackageGlyph className="h-5 w-5" />}
-            iconClassName="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400"
-            label={t('home.stats.packages')}
-            value={stats.packages}
-          />
-        </section>
-
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <ActionCard
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 @3xl:grid-cols-12 @3xl:gap-6">
+          <ActionTile
             to="/accounts/add"
             icon={<AccountGlyph className="h-5 w-5" />}
-            iconClassName="bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400"
+            iconClassName="bg-[#0071E3]/[0.1] text-[#0071E3] dark:bg-[#2997FF]/[0.16] dark:text-[#2997FF]"
             title={t('home.actions.addAccount')}
             description={t('home.actions.addAccountDesc')}
           />
-          <ActionCard
+          <ActionTile
             to="/search"
             icon={<SearchGlyph className="h-5 w-5" />}
-            iconClassName="bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400"
+            iconClassName="bg-amber-500/[0.12] text-amber-700 dark:bg-amber-400/[0.16] dark:text-amber-300"
             title={t('home.actions.searchApps')}
             description={t('home.actions.searchAppsDesc')}
           />
-          <ActionCard
+          <ActionTile
             to="/downloads"
             icon={<DownloadGlyph className="h-5 w-5" />}
-            iconClassName="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400"
+            iconClassName="bg-emerald-500/[0.12] text-emerald-700 dark:bg-emerald-400/[0.16] dark:text-emerald-300"
             title={t('home.actions.viewDownloads')}
             description={t('home.actions.viewDownloadsDesc')}
           />
@@ -162,7 +155,7 @@ export default function HomePage() {
   );
 }
 
-function StatCard({
+function StatTile({
   to,
   icon,
   iconClassName,
@@ -178,25 +171,27 @@ function StatCard({
   return (
     <Link
       to={to}
-      className="rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-blue-300 hover:bg-gray-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-700 dark:hover:bg-gray-800/40 dark:focus-visible:ring-offset-gray-950"
+      className="bento-card flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:border-[#0071E3]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] dark:hover:border-[#2997FF]/35"
     >
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-gray-600 dark:text-gray-400">{label}</p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-gray-900 dark:text-white">{value}</p>
-        </div>
-        <div
-          aria-hidden="true"
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClassName}`}
-        >
-          {icon}
-        </div>
+      <div className="min-w-0">
+        <p className="truncate text-[13px] font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
+          {label}
+        </p>
+        <p className="mt-0.5 text-[1.75rem] font-semibold leading-tight tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+          {value}
+        </p>
+      </div>
+      <div
+        aria-hidden="true"
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconClassName}`}
+      >
+        {icon}
       </div>
     </Link>
   );
 }
 
-function ActionCard({
+function ActionTile({
   to,
   icon,
   iconClassName,
@@ -212,19 +207,26 @@ function ActionCard({
   return (
     <Link
       to={to}
-      className="group flex min-h-40 flex-col rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-blue-300 hover:bg-gray-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-700 dark:hover:bg-gray-800/40 dark:focus-visible:ring-offset-gray-950"
+      className="bento-card group flex min-h-44 flex-col p-6 transition-colors hover:border-[#0071E3]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] dark:hover:border-[#2997FF]/35 @3xl:col-span-4"
     >
       <div className="flex items-start justify-between gap-4">
-        <div aria-hidden="true" className={`flex h-11 w-11 items-center justify-center rounded-xl ${iconClassName}`}>
+        <div
+          aria-hidden="true"
+          className={`flex h-11 w-11 items-center justify-center rounded-2xl ${iconClassName}`}
+        >
           {icon}
         </div>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors group-hover:bg-blue-600 group-hover:text-white dark:bg-gray-800 dark:text-gray-400">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F5F7] text-[#6E6E73] transition-colors group-hover:bg-[#0071E3] group-hover:text-white dark:bg-[#2C2C2E] dark:text-[#A1A1A6] dark:group-hover:bg-[#2997FF] dark:group-hover:text-black">
           <ArrowRightIcon />
         </span>
       </div>
-      <div className="mt-auto pt-5">
-        <h2 className="text-base font-semibold text-gray-900 dark:text-white">{title}</h2>
-        <p className="mt-1 text-sm leading-5 text-gray-600 dark:text-gray-400">{description}</p>
+      <div className="mt-auto pt-6">
+        <h2 className="text-[17px] font-semibold leading-[1.3] tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+          {title}
+        </h2>
+        <p className="mt-1.5 text-[14px] leading-[1.45] text-[#515154] dark:text-[#A1A1A6]">
+          {description}
+        </p>
       </div>
     </Link>
   );

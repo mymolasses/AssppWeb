@@ -154,9 +154,12 @@ export default function ProductDetail() {
     }
   }
 
+  const hasScreenshots = Boolean(app.screenshotUrls && app.screenshotUrls.length > 0);
+  const hasReleaseNotes = Boolean(app.releaseNotes);
+
   return (
     <PageContainer>
-      <div className="min-w-0 space-y-5 [overflow-wrap:anywhere]">
+      <div className="min-w-0 space-y-4 [overflow-wrap:anywhere] @3xl:space-y-6">
         {previewEnabled && (
           <Alert type="warning">
             <span className="font-semibold">
@@ -166,195 +169,231 @@ export default function ProductDetail() {
           </Alert>
         )}
 
-        <section className="min-w-0 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
-          <div className="flex min-w-0 items-start gap-4 sm:gap-5">
-            <div className="shrink-0">
-              <AppIcon url={app.artworkUrl} name={app.name} size="lg" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
-                {app.name}
-              </h1>
-              <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{app.artistName}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-gray-600 dark:text-gray-300">
-                <span className="rounded-full bg-gray-100 px-2.5 py-1 tabular-nums dark:bg-gray-800">
-                  {app.formattedPrice ?? t('search.product.free')}
-                </span>
-                <span className="rounded-full bg-gray-100 px-2.5 py-1 dark:bg-gray-800">
-                  {app.primaryGenreName}
-                </span>
-                <span className="rounded-full bg-gray-100 px-2.5 py-1 tabular-nums dark:bg-gray-800">
-                  v{app.version}
-                </span>
-                <span className="tabular-nums text-gray-500 dark:text-gray-400">
-                  ★ {app.averageUserRating.toFixed(1)} ({app.userRatingCount}{' '}
-                  {t('search.product.ratings')})
-                </span>
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+          <section className="bento-card flex min-w-0 flex-col justify-between p-5 sm:p-6 @3xl:col-span-8">
+            <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+              <div className="shrink-0">
+                <AppIcon url={app.artworkUrl} name={app.name} size="lg" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-[1.75rem]">
+                  {app.name}
+                </h1>
+                <p className="mt-1 text-[15px] text-[#515154] dark:text-[#A1A1A6]">
+                  {app.artistName}
+                </p>
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs font-medium text-[#515154] dark:text-[#D1D1D6]">
+                  <span className="rounded-full bg-[#F5F5F7] px-3 py-1 tabular-nums text-[#1D1D1F] dark:bg-[#2C2C2E] dark:text-[#F5F5F7]">
+                    {app.formattedPrice ?? t('search.product.free')}
+                  </span>
+                  <span className="rounded-full bg-[#F5F5F7] px-3 py-1 dark:bg-[#2C2C2E]">
+                    {app.primaryGenreName}
+                  </span>
+                  <span className="rounded-full bg-[#F5F5F7] px-3 py-1 tabular-nums dark:bg-[#2C2C2E]">
+                    v{app.version}
+                  </span>
+                  <span className="tabular-nums text-[#6E6E73] dark:text-[#A1A1A6]">
+                    ★ {app.averageUserRating.toFixed(1)} ({app.userRatingCount}{' '}
+                    {t('search.product.ratings')})
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          {!previewEnabled && <AppStoreLink appId={app.id} country={country} />}
-        </section>
+            {!previewEnabled && (
+              <div className="mt-4">
+                <AppStoreLink appId={app.id} country={country} />
+              </div>
+            )}
+          </section>
 
-        {productAccounts.length === 0 ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-            <Link to="/accounts/add" className="font-medium underline">
-              {t('search.product.addAccountLink')}
-            </Link>{' '}
-            {t('search.product.addAccountPrompt')}
-          </div>
-        ) : (
-          <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-            <div className="min-w-0">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t('search.product.account')}
-              </label>
-              <select
-                value={selectedAccount}
-                onChange={(e) => {
-                  setSelectedAccount(e.target.value);
-                  if (!previewEnabled) setSelectedAccountEmail(e.target.value);
-                }}
-                className="min-h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                disabled={loadingAction !== null}
-              >
-                {productAccounts.map((a) => (
-                  <option key={a.email} value={a.email}>
-                    {a.firstName} {a.lastName} ({a.email})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="grid min-w-0 grid-flow-col auto-cols-fr gap-2 sm:gap-3">
-              {(app.price === undefined || app.price === 0) && (
-                <button
-                  type="button"
-                  onClick={handlePurchase}
-                  disabled={loadingAction !== null}
-                  className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-center text-xs font-medium leading-tight text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-50 dark:border-blue-900/70 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950 sm:px-4 sm:text-sm"
-                >
-                  {loadingAction === 'purchase'
-                    ? t('search.product.processing')
-                    : t('search.product.getLicense')}
-                </button>
-              )}
-              {app.kind !== 'mac-software' && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleDownload}
-                    disabled={loadingAction !== null || !account}
-                    aria-busy={isDownloading}
-                    className={`inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-center text-xs font-medium leading-tight text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed sm:gap-2 sm:px-4 sm:text-sm ${
-                      !account || (loadingAction !== null && !isDownloading)
-                        ? 'opacity-50'
-                        : ''
-                    }`}
+          <div className="@3xl:col-span-4">
+            {productAccounts.length === 0 ? (
+              <Alert type="warning" className="h-full">
+                <Link to="/accounts/add" className="font-semibold underline">
+                  {t('search.product.addAccountLink')}
+                </Link>{' '}
+                {t('search.product.addAccountPrompt')}
+              </Alert>
+            ) : (
+              <section className="bento-card flex h-full flex-col justify-between space-y-4 p-5 sm:p-6">
+                <div className="min-w-0">
+                  <label className="mb-1.5 block text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
+                    {t('search.product.account')}
+                  </label>
+                  <select
+                    value={selectedAccount}
+                    onChange={(e) => {
+                      setSelectedAccount(e.target.value);
+                      if (!previewEnabled) setSelectedAccountEmail(e.target.value);
+                    }}
+                    className="bento-field w-full min-w-0 px-3.5 py-2 text-sm transition-colors"
+                    disabled={loadingAction !== null}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex h-4 w-4 shrink-0 items-center justify-center"
+                    {productAccounts.map((a) => (
+                      <option key={a.email} value={a.email}>
+                        {a.firstName} {a.lastName} ({a.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid min-w-0 grid-flow-col auto-cols-fr gap-2">
+                  {(app.price === undefined || app.price === 0) && (
+                    <button
+                      type="button"
+                      onClick={handlePurchase}
+                      disabled={loadingAction !== null}
+                      className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-full border border-[#0071E3]/20 bg-[#0071E3]/[0.08] px-2.5 py-2 text-center text-xs font-medium leading-tight text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] disabled:opacity-50 dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF] dark:hover:bg-[#2997FF]/[0.2]"
                     >
-                      {isDownloading ? <Spinner /> : <DownloadIcon />}
-                    </span>
-                    <span>{t('search.product.download')}</span>
-                  </button>
-                  <Link
-                    to={`/search/${app.id}/versions`}
-                    state={{ app, country }}
-                    className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-xs font-medium leading-tight text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 sm:px-4 sm:text-sm"
-                  >
-                    {t('search.product.versionHistory')}
-                  </Link>
-                </>
-              )}
-            </div>
-          </section>
-        )}
+                      {loadingAction === 'purchase'
+                        ? t('search.product.processing')
+                        : t('search.product.getLicense')}
+                    </button>
+                  )}
+                  {app.kind !== 'mac-software' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleDownload}
+                        disabled={loadingAction !== null || !account}
+                        aria-busy={isDownloading}
+                        className={`bento-btn-primary min-h-10 w-full min-w-0 gap-1.5 px-2.5 py-2 text-center text-xs leading-tight transition-colors disabled:cursor-not-allowed ${
+                          !account || (loadingAction !== null && !isDownloading)
+                            ? 'opacity-50'
+                            : ''
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="flex h-4 w-4 shrink-0 items-center justify-center"
+                        >
+                          {isDownloading ? <Spinner /> : <DownloadIcon />}
+                        </span>
+                        <span>{t('search.product.download')}</span>
+                      </button>
+                      <Link
+                        to={`/search/${app.id}/versions`}
+                        state={{ app, country }}
+                        className="bento-btn-secondary min-h-10 w-full min-w-0 px-2.5 py-2 text-center text-xs leading-tight transition-colors"
+                      >
+                        {t('search.product.versionHistory')}
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
-          <h2 className="font-semibold text-gray-900 dark:text-white mb-3">
-            {t('search.product.details')}
-          </h2>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-            <dt className="text-gray-600 dark:text-gray-400">
-              {t('search.product.bundleId')}
-            </dt>
-            <dd className="font-mono text-gray-900 dark:text-gray-200 break-all">
-              {app.bundleID}
-            </dd>
-            <dt className="text-gray-600 dark:text-gray-400">
-              {t('search.product.version')}
-            </dt>
-            <dd className="tabular-nums text-gray-900 dark:text-gray-200">{app.version}</dd>
-            <dt className="text-gray-600 dark:text-gray-400">
-              {t('search.product.size')}
-            </dt>
-            <dd className="tabular-nums text-gray-900 dark:text-gray-200">
-              {app.fileSizeBytes
-                ? `${(parseInt(app.fileSizeBytes) / 1024 / 1024).toFixed(1)} MB`
-                : 'N/A'}
-            </dd>
-            <dt className="text-gray-600 dark:text-gray-400">
-              {t('search.product.minOs')}
-            </dt>
-            <dd className="tabular-nums text-gray-900 dark:text-gray-200">
-              {app.minimumOsVersion}
-            </dd>
-            <dt className="text-gray-600 dark:text-gray-400">
-              {t('search.product.seller')}
-            </dt>
-            <dd className="text-gray-900 dark:text-gray-200">
-              {app.sellerName}
-            </dd>
-            <dt className="text-gray-600 dark:text-gray-400">
-              {t('search.product.released')}
-            </dt>
-            <dd className="tabular-nums text-gray-900 dark:text-gray-200">
-              {new Date(app.releaseDate).toLocaleDateString()}
-            </dd>
-          </dl>
-        </section>
-
-        {app.description && (
-          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
-            <h2 className="font-semibold text-gray-900 dark:text-white mb-2">
-              {t('search.product.description')}
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+          <section
+            className={`bento-card p-5 sm:p-6 ${app.description ? '@3xl:col-span-4' : '@3xl:col-span-12'}`}
+          >
+            <h2 className="mb-3.5 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              {t('search.product.details')}
             </h2>
-            <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
-              {app.description}
-            </p>
+            <dl className="divide-y divide-black/[0.06] text-sm dark:divide-white/[0.08]">
+              <div className="py-2.5 first:pt-0 last:pb-0">
+                <dt className="text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
+                  {t('search.product.bundleId')}
+                </dt>
+                <dd className="mt-0.5 break-all font-mono text-[13px] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {app.bundleID}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2.5">
+                <dt className="text-[#6E6E73] dark:text-[#A1A1A6]">
+                  {t('search.product.version')}
+                </dt>
+                <dd className="font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {app.version}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2.5">
+                <dt className="text-[#6E6E73] dark:text-[#A1A1A6]">
+                  {t('search.product.size')}
+                </dt>
+                <dd className="font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {app.fileSizeBytes
+                    ? `${(parseInt(app.fileSizeBytes) / 1024 / 1024).toFixed(1)} MB`
+                    : 'N/A'}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2.5">
+                <dt className="text-[#6E6E73] dark:text-[#A1A1A6]">
+                  {t('search.product.minOs')}
+                </dt>
+                <dd className="font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {app.minimumOsVersion}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2.5">
+                <dt className="text-[#6E6E73] dark:text-[#A1A1A6]">
+                  {t('search.product.seller')}
+                </dt>
+                <dd className="text-right font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {app.sellerName}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2.5 last:pb-0">
+                <dt className="text-[#6E6E73] dark:text-[#A1A1A6]">
+                  {t('search.product.released')}
+                </dt>
+                <dd className="font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {new Date(app.releaseDate).toLocaleDateString()}
+                </dd>
+              </div>
+            </dl>
           </section>
-        )}
 
-        {app.releaseNotes && (
-          <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
-            <h2 className="font-semibold text-gray-900 dark:text-white mb-2">
-              {t('search.product.releaseNotes')}
-            </h2>
-            <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
-              {app.releaseNotes}
-            </p>
-          </section>
-        )}
+          {app.description && (
+            <section className="bento-card p-5 sm:p-6 @3xl:col-span-8">
+              <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                {t('search.product.description')}
+              </h2>
+              <p className="whitespace-pre-line text-[15px] leading-[1.55] text-[#515154] dark:text-[#D1D1D6]">
+                {app.description}
+              </p>
+            </section>
+          )}
+        </div>
 
-        {app.screenshotUrls && app.screenshotUrls.length > 0 && (
-          <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
-            <h2 className="font-semibold text-gray-900 dark:text-white mb-2">
-              {t('search.product.screenshots')}
-            </h2>
-            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {app.screenshotUrls.map((url, i) => (
-                <img
-                  key={i}
-                  src={url}
-                  alt={`Screenshot ${i + 1}`}
-                  className="h-64 shrink-0 snap-start snap-always rounded-3xl object-contain sm:h-80"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          </section>
+        {(hasReleaseNotes || hasScreenshots) && (
+          <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+            {hasReleaseNotes && (
+              <section
+                className={`bento-card p-5 sm:p-6 ${hasScreenshots ? '@3xl:col-span-4' : '@3xl:col-span-12'}`}
+              >
+                <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {t('search.product.releaseNotes')}
+                </h2>
+                <p className="whitespace-pre-line text-sm leading-[1.55] text-[#515154] dark:text-[#D1D1D6]">
+                  {app.releaseNotes}
+                </p>
+              </section>
+            )}
+
+            {hasScreenshots && (
+              <section
+                className={`bento-card p-5 sm:p-6 ${hasReleaseNotes ? '@3xl:col-span-8' : '@3xl:col-span-12'}`}
+              >
+                <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  {t('search.product.screenshots')}
+                </h2>
+                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {app.screenshotUrls!.map((url, i) => (
+                    <img
+                      key={i}
+                      src={url}
+                      alt={`Screenshot ${i + 1}`}
+                      className="h-64 shrink-0 snap-start snap-always rounded-2xl border border-black/[0.06] object-contain dark:border-white/[0.08] sm:h-80"
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
         )}
       </div>
     </PageContainer>

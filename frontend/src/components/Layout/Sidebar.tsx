@@ -24,15 +24,17 @@ export default function Sidebar() {
   const { t } = useTranslation();
 
   return (
-    <aside className="sticky top-0 z-30 hidden h-screen h-[100dvh] w-60 flex-col border-r border-gray-200 bg-white/90 backdrop-blur-xl transition-colors duration-200 dark:border-gray-800 dark:bg-gray-900/90 md:flex">
-      <div className="px-5 pb-4 pt-5">
+    <aside className="sticky top-0 z-30 hidden h-screen h-[100dvh] w-60 flex-col border-r border-black/[0.06] bg-white/80 backdrop-blur-xl transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#1C1C1E]/80 md:flex">
+      <div className="px-5 pb-4 pt-6">
         <div className="flex items-center gap-3">
           <img
             src="/icon-192x192.png"
             alt=""
-            className="h-9 w-9 rounded-[10px] ring-1 ring-black/5 dark:ring-white/10"
+            className="h-9 w-9 rounded-[11px] ring-1 ring-black/[0.08] dark:ring-white/10"
           />
-          <h1 className="text-base font-semibold tracking-[-0.015em] text-gray-900 dark:text-white">Asspp Web</h1>
+          <h1 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+            Asspp Web
+          </h1>
         </div>
       </div>
 
@@ -43,10 +45,10 @@ export default function Sidebar() {
             to={item.to}
             end={item.to === '/'}
             className={({ isActive }) =>
-              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              `flex min-h-11 items-center gap-3 rounded-2xl px-3.5 py-2 text-[14px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
-                  : 'text-gray-600 hover:bg-gray-100/80 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/70 dark:hover:text-white'
+                  ? 'bg-[#0071E3]/[0.1] text-[#0062C7] dark:bg-[#2997FF]/[0.16] dark:text-[#2997FF]'
+                  : 'text-[#515154] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:bg-white/[0.06] dark:hover:text-[#F5F5F7]'
               }`
             }
           >
@@ -56,7 +58,7 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-gray-200/70 p-3 dark:border-gray-800/80">
+      <div className="border-t border-black/[0.06] p-3.5 dark:border-white/[0.08]">
         <ThemeToggle />
       </div>
     </aside>
@@ -77,7 +79,7 @@ function ThemeToggle() {
     <button
       type="button"
       onClick={cycleTheme}
-      className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-gray-200/80 bg-white/60 px-3.5 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-colors hover:bg-white hover:text-gray-900 dark:border-gray-800 dark:bg-gray-800/55 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+      className="flex min-h-11 w-full items-center gap-3 rounded-2xl border border-black/[0.06] bg-[#F5F5F7]/90 px-3.5 py-2.5 text-[14px] font-medium text-[#515154] transition-colors hover:bg-[#EBEBEF] hover:text-[#1D1D1F] dark:border-white/[0.08] dark:bg-[#2C2C2E]/80 dark:text-[#D1D1D6] dark:hover:bg-[#3A3A3C] dark:hover:text-[#F5F5F7]"
       title={t(`theme.${theme}`)}
     >
       {theme === 'light' && <SunIcon className="h-5 w-5" />}

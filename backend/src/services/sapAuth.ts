@@ -263,7 +263,7 @@ process.once('exit', () => {
 
 export function prewarmSAPWorker(): void {
   if (process.env.VITEST || allWorkers.size > 0 || activeHelpers > 0) return;
-  void runSAPHelper({ operation: 'warmup' }).catch(() => {
+  void runSAPHelper({ operation: 'warmup-vm' }).catch(() => {
     // Helper binary may be absent in non-Docker local dev; fail silently.
   });
 }
@@ -313,6 +313,10 @@ export async function runSAPHelper(
     waitingHelpers.push(onWake);
     signal?.addEventListener('abort', onAbort, { once: true });
   });
+  const operation = typeof (input as Record<string, unknown>).operation === 'string'
+    ? String((input as Record<string, unknown>).operation)
+    : '';
+  let shouldRefillSlot = false;
   try {
     if (signal?.aborted) throw new Error('Apple request cancelled');
     const worker = acquireWorker();
@@ -327,6 +331,9 @@ export async function runSAPHelper(
           });
         }
         idleWorkers.push(worker);
+        if (!process.env.VITEST && operation !== 'warmup' && operation !== 'warmup-vm' && operation !== 'prepare-ipa') {
+          shouldRefillSlot = true;
+        }
       }
       return result;
     } catch (err) {
@@ -335,7 +342,19 @@ export async function runSAPHelper(
     }
   } finally {
     const next = waitingHelpers.shift();
-    if (next) next();
-    else activeHelpers--;
+    if (next) {
+      next();
+    } else {
+      activeHelpers--;
+      if (shouldRefillSlot) {
+        setImmediate(() => {
+          if (activeHelpers !== 0 || waitingHelpers.length !== 0) return;
+          if (!idleWorkers.some((worker) => !worker.isClosed)) return;
+          void runSAPHelper({ operation: 'warmup-vm' }).catch(() => {
+            // Next foreground request falls back to cold Open cleanly.
+          });
+        });
+      }
+    }
   }
 }

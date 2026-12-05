@@ -1,0 +1,107 @@
+package emulator
+
+import (
+	"context"
+	"errors"
+	"sync"
+
+	storeprofile "github.com/majd/ipatool/v2/internal/store/profile"
+)
+
+type warmInput struct {
+	first *byte
+	len   int
+}
+
+func warmKey(image []byte, p storeprofile.Data) [4]warmInput {
+	var key [4]warmInput
+	for i, data := range [4][]byte{image, p.Metadata, p.Pages, p.Plugin} {
+		if len(data) != 0 {
+			key[i] = warmInput{first: &data[0], len: len(data)}
+		}
+	}
+	return key
+}
+
+var workerSlot struct {
+	sync.Mutex
+	key   [4]warmInput
+	guest *Runtime
+}
+
+// PrimeWorkerSlot pre-builds one fresh, unused AMS guest runtime under the
+// worker permit when the worker is completely idle, so the next foreground
+// Store request checks it out in O(1) without background CPU contention.
+func PrimeWorkerSlot(ctx context.Context, image []byte, p storeprofile.Data) error {
+	if ctx == nil {
+		return errors.New("emulator context is nil")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	key := warmKey(image, p)
+	workerSlot.Lock()
+	defer workerSlot.Unlock()
+
+	if workerSlot.guest != nil {
+		if workerSlot.key == key {
+			return nil
+		}
+		_ = workerSlot.guest.Close()
+		workerSlot.guest = nil
+	}
+
+	guest, err := Open(ctx, image, p)
+	if err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		_ = guest.Close()
+		return err
+	}
+
+	guest.ctx = context.Background()
+	workerSlot.key, workerSlot.guest = key, guest
+	return nil
+}
+
+// OpenForWorker checks out the parked fresh guest if its immutable loader
+// slices match, otherwise falls back to upstream Open.
+func OpenForWorker(ctx context.Context, image []byte, p storeprofile.Data) (*Runtime, error) {
+	if ctx == nil || ctx.Err() != nil {
+		return Open(ctx, image, p)
+	}
+
+	key := warmKey(image, p)
+	workerSlot.Lock()
+	guest, matches := workerSlot.guest, workerSlot.key == key
+	workerSlot.guest = nil
+	workerSlot.Unlock()
+
+	if guest == nil {
+		return Open(ctx, image, p)
+	}
+	if !matches {
+		_ = guest.Close()
+		return Open(ctx, image, p)
+	}
+	if err := ctx.Err(); err != nil {
+		_ = guest.Close()
+		return nil, err
+	}
+
+	guest.ctx = ctx
+	return guest, nil
+}
+
+// CloseWorkerSlot releases any parked guest on worker shutdown.
+func CloseWorkerSlot() {
+	workerSlot.Lock()
+	guest := workerSlot.guest
+	workerSlot.guest = nil
+	workerSlot.Unlock()
+	if guest != nil {
+		_ = guest.Close()
+	}
+}

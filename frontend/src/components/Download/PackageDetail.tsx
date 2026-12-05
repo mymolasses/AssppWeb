@@ -251,7 +251,7 @@ function PackageDetailContent() {
           </div>
         )}
 
-        <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+        <section className="bento-card min-w-0 p-5 sm:p-6">
           <div className="flex min-w-0 items-start gap-4">
             <AppIcon
               url={task.software.artworkUrl}
@@ -313,9 +313,10 @@ function PackageDetailContent() {
           )}
         </section>
 
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
         <section
           aria-labelledby="package-information-title"
-          className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6"
+          className="bento-card min-w-0 p-5 sm:p-6 @3xl:col-span-7"
         >
           <h3
             id="package-information-title"
@@ -427,7 +428,7 @@ function PackageDetailContent() {
 
         <section
           aria-labelledby="package-actions-title"
-          className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6"
+          className="bento-card min-w-0 p-5 sm:p-6 @3xl:col-span-5"
         >
           <h3
             id="package-actions-title"
@@ -489,12 +490,12 @@ function PackageDetailContent() {
           </div>}
 
           {isCompleted && task.hasFile && isLocalUpload && !isPreview && (
-            <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
+            <div className="mt-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={handleAnalyzeSigning}
                 disabled={checkingSigning}
-                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                className="bento-btn-secondary w-full px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed"
               >
                 {checkingSigning
                   ? t('downloads.signing.checking')
@@ -503,39 +504,42 @@ function PackageDetailContent() {
             </div>
           )}
         </section>
+        </div>
 
         {task.signingInfo && <SigningInfoPanel signingInfo={task.signingInfo} />}
 
         {isCompleted && task.hasFile && !isPreview && canManage && (
-          <section className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-            <label className="flex items-center justify-between gap-4">
-              <span className="text-sm font-medium text-gray-900 dark:text-white">{t('downloads.favorite.title')}</span>
-              <span className="relative inline-flex h-6 w-11 shrink-0">
-                <input type="checkbox" role="switch" checked={task.favorite === true}
-                  disabled={savingFavorite} onChange={handleFavoriteChange}
-                  className="peer sr-only" />
-                <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gray-300 peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 peer-disabled:opacity-50 dark:bg-gray-700" />
-                <span aria-hidden="true" className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm peer-checked:translate-x-5" />
-              </span>
-            </label>
-            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t('downloads.favorite.help')}</p>
-          </section>
-        )}
+          <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+            <section className={`bento-card p-5 ${!isLocalUpload ? '@3xl:col-span-6' : '@3xl:col-span-12'}`}>
+              <label className="flex items-center justify-between gap-4">
+                <span className="text-[15px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">{t('downloads.favorite.title')}</span>
+                <span className="relative inline-flex h-6 w-11 shrink-0">
+                  <input type="checkbox" role="switch" checked={task.favorite === true}
+                    disabled={savingFavorite} onChange={handleFavoriteChange}
+                    className="peer sr-only" />
+                  <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gray-300 peer-checked:bg-[#0071E3] peer-focus-visible:ring-2 peer-focus-visible:ring-[#0071E3] peer-focus-visible:ring-offset-2 peer-disabled:opacity-50 dark:bg-gray-700" />
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm peer-checked:translate-x-5" />
+                </span>
+              </label>
+              <p className="mt-2 text-xs text-[#6E6E73] dark:text-[#A1A1A6]">{t('downloads.favorite.help')}</p>
+            </section>
 
-        {isCompleted && task.hasFile && !isLocalUpload && !isPreview && canManage && (
-          <section className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-            <label className="flex items-center justify-between gap-4">
-              <span className="text-sm font-medium text-gray-900 dark:text-white">{t('downloads.visibility.title')}</span>
-              <span className="relative inline-flex h-6 w-11 shrink-0">
-                <input type="checkbox" role="switch" checked={task.globallyVisible === true}
-                  disabled={savingVisibility} onChange={handleVisibilityChange}
-                  className="peer sr-only" />
-                <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gray-300 peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 peer-disabled:opacity-50 dark:bg-gray-700" />
-                <span aria-hidden="true" className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm peer-checked:translate-x-5" />
-              </span>
-            </label>
-            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t('downloads.visibility.help')}</p>
-          </section>
+            {!isLocalUpload && (
+              <section className="bento-card p-5 @3xl:col-span-6">
+                <label className="flex items-center justify-between gap-4">
+                  <span className="text-[15px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">{t('downloads.visibility.title')}</span>
+                  <span className="relative inline-flex h-6 w-11 shrink-0">
+                    <input type="checkbox" role="switch" checked={task.globallyVisible === true}
+                      disabled={savingVisibility} onChange={handleVisibilityChange}
+                      className="peer sr-only" />
+                    <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gray-300 peer-checked:bg-[#0071E3] peer-focus-visible:ring-2 peer-focus-visible:ring-[#0071E3] peer-focus-visible:ring-offset-2 peer-disabled:opacity-50 dark:bg-gray-700" />
+                    <span aria-hidden="true" className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm peer-checked:translate-x-5" />
+                  </span>
+                </label>
+                <p className="mt-2 text-xs text-[#6E6E73] dark:text-[#A1A1A6]">{t('downloads.visibility.help')}</p>
+              </section>
+            )}
+          </div>
         )}
       </div>
 
@@ -594,13 +598,13 @@ function PackageDetailContent() {
 
 function DetailTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-lg bg-gray-50 px-3 py-2.5 dark:bg-gray-800/60">
-      <dt className="truncate text-xs font-medium text-gray-600 dark:text-gray-400">
+    <div className="bento-subcard min-w-0 px-3 py-2.5">
+      <dt className="truncate text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
         {label}
       </dt>
       <dd
         title={value}
-        className="mt-1 truncate text-sm font-medium tabular-nums text-gray-900 dark:text-gray-100"
+        className="mt-1 truncate text-sm font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]"
       >
         {value}
       </dd>
@@ -663,7 +667,7 @@ function SigningInfoPanel({ signingInfo }: { signingInfo: IpaSigningInfo }) {
     : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300';
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-4">
+    <div className="bento-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white">

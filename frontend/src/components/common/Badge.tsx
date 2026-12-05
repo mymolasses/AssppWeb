@@ -7,17 +7,17 @@ interface BadgeProps {
 
 const styles: Record<BadgeProps['status'], string> = {
   pending:
-    'border-gray-200 bg-gray-100/80 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300',
+    'border-black/[0.06] bg-[#F5F5F7] text-[#515154] dark:border-white/[0.08] dark:bg-[#2C2C2E] dark:text-[#D1D1D6]',
   downloading:
-    'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/80 dark:bg-blue-950/60 dark:text-blue-300',
+    'border-[#0071E3]/20 bg-[#0071E3]/[0.08] text-[#0062C7] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]',
   paused:
-    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/80 dark:bg-amber-950/60 dark:text-amber-300',
+    'border-amber-500/25 bg-amber-50 text-amber-800 dark:border-amber-400/25 dark:bg-amber-950/50 dark:text-amber-300',
   injecting:
-    'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-900/80 dark:bg-purple-950/60 dark:text-purple-300',
+    'border-purple-500/25 bg-purple-50 text-purple-700 dark:border-purple-400/25 dark:bg-purple-950/50 dark:text-purple-300',
   completed:
-    'border-green-200 bg-green-50 text-green-700 dark:border-green-900/80 dark:bg-green-950/60 dark:text-green-300',
+    'border-green-600/20 bg-green-50 text-green-800 dark:border-green-400/25 dark:bg-green-950/50 dark:text-green-300',
   failed:
-    'border-red-200 bg-red-50 text-red-700 dark:border-red-900/80 dark:bg-red-950/60 dark:text-red-300',
+    'border-red-500/20 bg-red-50 text-red-700 dark:border-red-400/25 dark:bg-red-950/50 dark:text-red-300',
 };
 
 const dotStyles: Record<BadgeProps['status'], string> = {

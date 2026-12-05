@@ -136,56 +136,58 @@ export default function VersionHistory() {
 
   return (
     <PageContainer title={t('search.versions.title')}>
-      <div className="min-w-0 space-y-6">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="shrink-0">
-            <AppIcon url={app.artworkUrl} name={app.name} size="md" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-medium text-gray-900 [overflow-wrap:anywhere] dark:text-white">
-              {app.name}
-            </h2>
-            <p className="text-sm text-gray-500 [overflow-wrap:anywhere] dark:text-gray-400">
-              {app.bundleID}
-            </p>
-          </div>
+      <div className="min-w-0 space-y-4 @3xl:space-y-6">
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-12 @3xl:gap-6">
+          <section className="bento-card flex min-w-0 items-center gap-4 p-5 sm:p-6 @3xl:col-span-7">
+            <div className="shrink-0">
+              <AppIcon url={app.artworkUrl} name={app.name} size="md" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[17px] font-semibold tracking-tight text-[#1D1D1F] [overflow-wrap:anywhere] dark:text-[#F5F5F7]">
+                {app.name}
+              </h2>
+              <p className="mt-0.5 font-mono text-xs text-[#6E6E73] [overflow-wrap:anywhere] dark:text-[#A1A1A6]">
+                {app.bundleID}
+              </p>
+            </div>
+          </section>
+
+          {accounts.length > 0 && (
+            <section className="bento-card flex min-w-0 flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end @3xl:col-span-5">
+              <div className="min-w-0 flex-1">
+                <label className="mb-1.5 block text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
+                  {t('search.versions.account')}
+                </label>
+                <select
+                  value={selectedAccount}
+                  onChange={(e) => {
+                    setSelectedAccount(e.target.value);
+                    setSelectedAccountEmail(e.target.value);
+                  }}
+                  className="bento-field w-full px-3.5 py-2 text-sm transition-colors"
+                >
+                  {accounts.map((a) => (
+                    <option key={a.email} value={a.email}>
+                      {a.firstName} {a.lastName} ({a.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                onClick={loadVersions}
+                disabled={loading || !account}
+                className="bento-btn-primary w-full shrink-0 px-5 py-2 text-sm transition-colors sm:w-auto"
+              >
+                {loading
+                  ? t('search.versions.loading')
+                  : t('search.versions.load')}
+              </button>
+            </section>
+          )}
         </div>
 
-        {accounts.length > 0 && (
-          <div className="flex min-w-0 flex-col items-stretch gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:flex-row sm:items-end">
-            <div className="min-w-0 flex-1">
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t('search.versions.account')}
-              </label>
-              <select
-                value={selectedAccount}
-                onChange={(e) => {
-                  setSelectedAccount(e.target.value);
-                  setSelectedAccountEmail(e.target.value);
-                }}
-                className="min-h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-              >
-                {accounts.map((a) => (
-                  <option key={a.email} value={a.email}>
-                    {a.firstName} {a.lastName} ({a.email})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button
-              onClick={loadVersions}
-              disabled={loading || !account}
-              className="min-h-11 w-full shrink-0 rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
-            >
-              {loading
-                ? t('search.versions.loading')
-                : t('search.versions.load')}
-            </button>
-          </div>
-        )}
-
         {versions.length > 0 && (
-          <div className="min-w-0 divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+          <div className="bento-card min-w-0 divide-y divide-black/[0.06] overflow-hidden dark:divide-white/[0.08]">
             {versions.map((versionId) => {
               const meta = versionMeta[versionId];
               const isLoadingMeta = loadingMeta[versionId];
@@ -194,14 +196,14 @@ export default function VersionHistory() {
               return (
                 <div
                   key={versionId}
-                  className="flex min-w-0 items-center justify-between gap-3 p-4"
+                  className="flex min-w-0 items-center justify-between gap-3 px-5 py-4"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium tabular-nums text-gray-900 [overflow-wrap:anywhere] dark:text-white">
+                    <p className="text-[15px] font-semibold tabular-nums text-[#1D1D1F] [overflow-wrap:anywhere] dark:text-[#F5F5F7]">
                       {meta ? `v${meta.displayVersion}` : `ID: ${versionId}`}
                     </p>
                     {meta && (
-                      <p className="mt-0.5 text-xs tabular-nums text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400">
+                      <p className="mt-0.5 text-xs tabular-nums text-[#6E6E73] [overflow-wrap:anywhere] dark:text-[#A1A1A6]">
                         {meta.dateSource === 'package' ? t('search.versions.packageDate') : t('search.versions.fileModifiedDate', 'IPA ZIP 修改日期')}
                         {': '}{new Date(meta.date).toLocaleDateString(undefined, { timeZone: 'UTC' })}
                       </p>
@@ -209,13 +211,13 @@ export default function VersionHistory() {
                     {!meta && !isLoadingMeta && (
                       <button
                         onClick={() => handleLoadMeta(versionId)}
-                        className="mt-0.5 max-w-full py-0.5 text-left text-xs font-medium text-blue-600 [overflow-wrap:anywhere] transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                        className="mt-1 max-w-full py-0.5 text-left text-xs font-medium text-[#0062C7] [overflow-wrap:anywhere] transition-colors hover:underline dark:text-[#2997FF]"
                       >
                         {t('search.versions.loadDetails')}
                       </button>
                     )}
                     {!meta && isLoadingMeta && (
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                      <span className="mt-1 inline-block text-xs text-[#6E6E73] dark:text-[#A1A1A6]">
                         {t('search.versions.loading')}
                       </span>
                     )}
@@ -223,7 +225,7 @@ export default function VersionHistory() {
                   <button
                     onClick={() => handleDownloadVersion(versionId)}
                     disabled={isDownloading || downloadingVersion !== null}
-                    className="max-w-[45%] shrink-0 rounded-lg bg-blue-600 px-3.5 py-2 text-center text-sm font-medium leading-tight text-white [overflow-wrap:anywhere] transition-colors hover:bg-blue-700 disabled:opacity-50"
+                    className="bento-btn-primary max-w-[45%] shrink-0 px-4 py-2 text-center text-sm leading-tight [overflow-wrap:anywhere] transition-colors"
                   >
                     {isDownloading
                       ? t('search.versions.downloading')
