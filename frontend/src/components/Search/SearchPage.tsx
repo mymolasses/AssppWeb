@@ -66,42 +66,74 @@ export default function SearchPage() {
     <PageContainer title={t('search.title')}>
       <form
         onSubmit={handleSubmit}
-        className="bento-card mb-6 space-y-3.5 p-4 sm:p-5"
+        className="bento-card mb-7 space-y-4 p-5 sm:p-6"
       >
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <input
-            type="text"
-            value={term}
-            onChange={(e) => setSearchParam({ term: e.target.value })}
-            placeholder={t('search.placeholder')}
-            className="bento-field flex-1 px-4 py-2.5 text-[15px] placeholder:text-[#86868B] transition-colors"
-          />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#86868B]"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.8}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.05 6.05a7.5 7.5 0 0 0 10.6 10.6Z"
+              />
+            </svg>
+            <input
+              type="text"
+              value={term}
+              onChange={(e) => setSearchParam({ term: e.target.value })}
+              placeholder={t('search.placeholder')}
+              className="bento-field w-full rounded-full py-3 pl-11 pr-4 text-[15px] placeholder:text-[#86868B] transition-colors"
+            />
+          </div>
           <button
             type="submit"
             disabled={loading || !term.trim()}
-            className="bento-btn-primary whitespace-nowrap px-6 py-2.5 text-[15px] transition-colors disabled:cursor-not-allowed"
+            className="bento-btn-primary whitespace-nowrap px-7 py-3 text-[15px] transition-colors disabled:cursor-not-allowed"
           >
             {loading ? t('search.searching') : t('search.button')}
           </button>
         </div>
-        <div className="grid grid-cols-1 gap-3 border-t border-black/[0.06] pt-3.5 dark:border-white/[0.08] sm:grid-cols-2">
+
+        <div className="flex flex-col gap-3 border-t border-black/[0.05] pt-4 dark:border-white/[0.07] sm:flex-row sm:items-center sm:justify-between">
           <CountrySelect
             value={activeCountry}
             onChange={(c) => setSearchParam({ country: c })}
             availableCountryCodes={availableCountryCodes}
             allCountryCodes={allCountryCodes}
-            className="w-full truncate"
+            className="w-full rounded-full sm:w-64"
           />
-          <select
-            value={activeEntity}
-            onChange={(e) => setSearchParam({ entity: e.target.value })}
+          <div
+            role="group"
             aria-label={t('settings.defaults.entity')}
-            className="bento-field w-full truncate px-3.5 py-2.5 text-[15px] transition-colors"
+            className="grid grid-cols-3 rounded-full bg-[#F2F2F5] p-1 dark:bg-[#242428] sm:w-auto"
           >
-            <option value="iPhone">iPhone</option>
-            <option value="iPad">iPad</option>
-            <option value="macSoftware">Mac</option>
-          </select>
+            {[
+              { value: 'iPhone', label: 'iPhone' },
+              { value: 'iPad', label: 'iPad' },
+              { value: 'macSoftware', label: 'Mac' },
+            ].map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setSearchParam({ entity: item.value })}
+                aria-pressed={activeEntity === item.value}
+                className={`min-h-9 rounded-full px-4 text-xs font-medium transition-colors ${
+                  activeEntity === item.value
+                    ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-[#18181B] dark:text-[#F5F5F7]'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       </form>
 

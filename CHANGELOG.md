@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.10 — 2026-12-06
+
+- Completely reimagine the application shell and visual language in Apple Light Bento 2.0: replace the legacy left sidebar with a floating frosted-glass top navigation pill bar on desktop and a floating rounded pill dock on mobile, over a spacious `#F2F2F5` alabaster Bento canvas.
+- Redesign every page, filter bar, button, and card from scratch: Keynote dark-contrast hero + nested live stat Bento tiles on Home, 2-column Bento Account cards, Spotlight pill search bar with inline device segmented toggle, segmented Source/View filter controls on Downloads, unified pill action bars across Package Quick Actions and Settings modals, and fix double-chevron native `<select>` rendering.
+
 ## 1.3.9 — 2026-12-06
 
 - Add a race-free, single-slot idle warm VM (`PrimeWorkerSlot` / `OpenForWorker`) in `asspp-sap-auth` that only refills under the worker permit when no foreground request is queued or running, recovering the ~1s `emulator.Open` latency without CPU contention.

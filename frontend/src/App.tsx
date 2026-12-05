@@ -65,13 +65,13 @@ export default function App() {
 
   return (
     <PasswordGate>
-      <div className="flex h-screen h-[100dvh] overflow-hidden bg-gray-50 text-gray-900 selection:bg-blue-200 dark:bg-gray-950 dark:text-gray-100 dark:selection:bg-blue-800">
+      <div className="bento-canvas flex h-screen h-[100dvh] flex-col overflow-hidden text-[#1D1D1F] selection:bg-blue-200 dark:text-[#F5F5F7] dark:selection:bg-blue-800">
         <ToastContainer />
         <OperationOverlay />
         <GlobalDownloadNotifier />
 
         <Sidebar />
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:pt-[env(safe-area-inset-top)]">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <MobileHeader />
           <Suspense fallback={<Loading />}>
             <Routes>

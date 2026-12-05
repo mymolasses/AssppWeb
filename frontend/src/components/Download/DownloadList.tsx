@@ -298,8 +298,58 @@ export default function DownloadList() {
         </div>
       </div>
 
-      <div className="bento-card mb-5 p-4 sm:p-5">
-        <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.85fr)_minmax(0,0.9fr)_auto]">
+      <div className="bento-card mb-6 space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="group"
+            aria-label={t('downloads.filters.source')}
+            className="inline-grid grid-cols-3 rounded-full bg-[#F2F2F5] p-1 dark:bg-[#242428]"
+          >
+            {([
+              { value: 'all', label: t('downloads.filters.allSources') },
+              { value: 'store', label: t('downloads.filters.store') },
+              { value: 'local', label: t('downloads.filters.local') },
+            ] as const).map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setSourceFilter(item.value)}
+                aria-pressed={sourceFilter === item.value}
+                className={`min-h-9 rounded-full px-4 text-xs font-medium transition-colors ${
+                  sourceFilter === item.value
+                    ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="inline-grid grid-cols-2 rounded-full bg-[#F2F2F5] p-1 dark:bg-[#242428]"
+            role="group"
+            aria-label={t('downloads.view.label')}
+          >
+            {(['compact', 'detailed'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setViewMode(mode)}
+                aria-pressed={viewMode === mode}
+                className={`min-h-9 rounded-full px-4 text-xs font-medium transition-colors ${
+                  viewMode === mode
+                    ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-[#18181B] dark:text-[#F5F5F7]'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
+                }`}
+              >
+                {t(`downloads.view.${mode}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid min-w-0 grid-cols-1 gap-3 border-t border-black/[0.05] pt-4 dark:border-white/[0.07] sm:grid-cols-3">
           <FilterSelect
             label={t('downloads.filters.account')}
             value={accountFilter}
@@ -328,16 +378,6 @@ export default function DownloadList() {
           </FilterSelect>
 
           <FilterSelect
-            label={t('downloads.filters.source')}
-            value={sourceFilter}
-            onChange={(value) => setSourceFilter(value as SourceFilter)}
-          >
-            <option value="all">{t('downloads.filters.allSources')}</option>
-            <option value="store">{t('downloads.filters.store')}</option>
-            <option value="local">{t('downloads.filters.local')}</option>
-          </FilterSelect>
-
-          <FilterSelect
             label={t('downloads.sort.label')}
             value={sortMode}
             onChange={(value) => setSortMode(value as SortMode)}
@@ -346,33 +386,6 @@ export default function DownloadList() {
             <option value="nameAsc">{t('downloads.sort.nameAsc')}</option>
             <option value="nameDesc">{t('downloads.sort.nameDesc')}</option>
           </FilterSelect>
-
-          <div className="col-span-2 flex min-w-0 flex-col justify-end lg:col-span-1">
-            <span className="mb-1.5 hidden truncate text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6] lg:block">
-              {t('downloads.view.label')}
-            </span>
-            <div
-              className="grid h-11 w-full grid-cols-2 rounded-full border border-black/[0.06] bg-[#F5F5F7] p-1 dark:border-white/[0.08] dark:bg-[#2C2C2E] lg:w-auto"
-              role="group"
-              aria-label={t('downloads.view.label')}
-            >
-              {(['compact', 'detailed'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setViewMode(mode)}
-                  aria-pressed={viewMode === mode}
-                  className={`min-w-0 rounded-full px-3.5 text-xs font-medium transition-colors ${
-                    viewMode === mode
-                      ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-[#1C1C1E] dark:text-[#F5F5F7]'
-                      : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
-                  }`}
-                >
-                  {t(`downloads.view.${mode}`)}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -578,7 +591,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="bento-field w-full min-w-0 truncate px-3 text-sm transition-colors"
+        className="bento-field w-full min-w-0 truncate rounded-full px-4 text-sm transition-colors"
       >
         {children}
       </select>

@@ -31,13 +31,13 @@ export default function AccountList() {
         </div>
       ) : accounts.length === 0 ? (
         <div className="bento-empty my-4 flex flex-col items-center justify-center px-6 py-16 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E]">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0071E3]/[0.1] dark:bg-[#2997FF]/[0.16]">
             <svg
               className="h-7 w-7 text-[#0071E3] dark:text-[#2997FF]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              strokeWidth={1.5}
+              strokeWidth={1.6}
             >
               <path
                 strokeLinecap="round"
@@ -46,84 +46,69 @@ export default function AccountList() {
               />
             </svg>
           </div>
-          <h3 className="mb-1.5 text-[17px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <h3 className="mb-1.5 text-[18px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
             {t('accounts.empty')}
           </h3>
-          <p className="mb-6 max-w-md text-[15px] leading-[1.45] text-[#515154] dark:text-[#A1A1A6]">
+          <p className="mb-6 max-w-md text-[15px] leading-[1.5] text-[#6E6E73] dark:text-[#A1A1A6]">
             {t('accounts.emptyDesc')}
           </p>
           <Link
             to="/accounts/add"
-            className="bento-btn-primary gap-2 px-5 py-2.5 text-sm transition-colors"
+            className="bento-btn-primary gap-2 px-6 py-2.5 text-sm transition-colors"
           >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4.5v15m7.5-7.5h-15"
-              />
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             {t('accounts.addFirst')}
           </Link>
         </div>
       ) : (
-        <div className="bento-card overflow-hidden">
-          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
-            {accounts.map((account) => {
-              const countryCode =
-                storeIdToCountry(account.store) || account.store;
-              const countryName = t(`countries.${countryCode}`, countryCode);
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
+          {accounts.map((account) => {
+            const countryCode = storeIdToCountry(account.store) || account.store;
+            const countryName = t(`countries.${countryCode}`, countryCode);
 
-              return (
-                <NavLink
-                  key={account.email}
-                  to={`/accounts/${encodeURIComponent(account.email)}`}
-                  className={({ isActive }) =>
-                    `flex items-center gap-4 px-5 py-4 transition-colors ${
-                      isActive
-                        ? 'bg-[#0071E3]/[0.06] dark:bg-[#2997FF]/[0.12]'
-                        : 'hover:bg-[#F5F5F7]/80 active:bg-[#EBEBEF] dark:hover:bg-white/[0.04] dark:active:bg-white/[0.07]'
-                    }`
-                  }
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0071E3]/[0.1] text-base font-semibold text-[#0062C7] dark:bg-[#2997FF]/[0.16] dark:text-[#2997FF]">
-                    {(account.firstName || account.email)
-                      .charAt(0)
-                      .toUpperCase()}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                      {account.firstName} {account.lastName}
-                    </p>
-                    <p className="truncate text-sm text-[#515154] dark:text-[#A1A1A6]">
-                      {account.email}
-                    </p>
-                  </div>
-                  <div
+            return (
+              <NavLink
+                key={account.email}
+                to={`/accounts/${encodeURIComponent(account.email)}`}
+                className={({ isActive }) =>
+                  `bento-card group flex items-center gap-4 p-5 transition-colors ${
+                    isActive
+                      ? 'border-[#0071E3]/40 bg-[#EDF5FF]/60 dark:border-[#2997FF]/40 dark:bg-[#102033]'
+                      : 'hover:border-[#0071E3]/30 dark:hover:border-[#2997FF]/35'
+                  }`
+                }
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1D1D1F] text-base font-semibold text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]">
+                  {(account.firstName || account.email).charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[16px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    {account.firstName} {account.lastName}
+                  </p>
+                  <p className="mt-0.5 truncate text-sm text-[#6E6E73] dark:text-[#A1A1A6]">
+                    {account.email}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span
                     title={countryName}
-                    className="max-w-32 shrink-0 truncate rounded-full bg-[#F5F5F7] px-3 py-1 text-xs font-medium text-[#515154] dark:bg-[#2C2C2E] dark:text-[#D1D1D6]"
+                    className="max-w-28 truncate rounded-full bg-[#F2F2F5] px-3 py-1 text-xs font-medium text-[#515154] dark:bg-[#27272A] dark:text-[#D1D1D6]"
                   >
                     <span className="sm:hidden">{countryCode}</span>
-                    <span className="hidden truncate sm:block">
-                      {countryName}
-                    </span>
-                  </div>
+                    <span className="hidden truncate sm:block">{countryName}</span>
+                  </span>
                   <span
-                    className="text-xl text-[#86868B] dark:text-[#6E6E73]"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F2F2F5] text-base text-[#6E6E73] transition-colors group-hover:bg-[#1D1D1F] group-hover:text-white dark:bg-[#27272A] dark:text-[#A1A1A6] dark:group-hover:bg-white dark:group-hover:text-[#1D1D1F]"
                     aria-hidden="true"
                   >
                     ›
                   </span>
-                </NavLink>
-              );
-            })}
-          </div>
+                </div>
+              </NavLink>
+            );
+          })}
         </div>
       )}
     </PageContainer>

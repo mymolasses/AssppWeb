@@ -450,32 +450,32 @@ export default function SettingsPage() {
               type="password"
               value={exportPassword}
               onChange={(e) => setExportPassword(e.target.value)}
-              className="block min-w-0 max-w-full w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+              className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
             />
           </div>
           <div className="min-w-0">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="block text-sm font-medium text-[#515154] dark:text-[#D1D1D6] mb-1">
               {t('settings.data.passwordConfirm')}
             </label>
             <input
               type="password"
               value={exportConfirmPassword}
               onChange={(e) => setExportConfirmPassword(e.target.value)}
-              className="block min-w-0 max-w-full w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+              className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
             />
           </div>
         </div>
         <div className="mt-6 flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
           <button
             onClick={() => setExportModalOpen(false)}
-            className="min-h-11 min-w-0 whitespace-normal break-words rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
           >
             {t('settings.data.cancel')}
           </button>
           <button
             onClick={handleExport}
             disabled={!exportPassword || !exportConfirmPassword}
-            className="min-h-11 min-w-0 whitespace-normal break-words rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
+            className="bento-btn-primary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
           >
             {t('settings.data.confirmBtn')}
           </button>
@@ -496,21 +496,21 @@ export default function SettingsPage() {
               type="password"
               value={importPassword}
               onChange={(e) => setImportPassword(e.target.value)}
-              className="block min-w-0 max-w-full w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-base text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+              className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
             />
           </div>
         </div>
         <div className="mt-6 flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
           <button
             onClick={() => setImportModalOpen(false)}
-            className="min-h-11 min-w-0 whitespace-normal break-words rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
           >
             {t('settings.data.cancel')}
           </button>
           <button
             onClick={handleImport}
             disabled={!importPassword}
-            className="min-h-11 min-w-0 whitespace-normal break-words rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
+            className="bento-btn-primary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
           >
             {t('settings.data.confirmBtn')}
           </button>
