@@ -59,7 +59,7 @@ export default function DownloadItem({
   }
 
   return (
-    <article className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+    <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
       <div className="flex min-w-0 items-start gap-3">
         <AppIcon
           url={task.software.artworkUrl}
@@ -75,7 +75,7 @@ export default function DownloadItem({
               >
                 {task.favorite && <span aria-label={t('downloads.favorite.title')} className="mr-1 text-amber-500">★</span>}{displayName}
               </Link>
-              <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-0.5 truncate text-xs text-gray-600 dark:text-gray-400">
                 {task.software.artistName}
               </p>
             </div>
@@ -85,7 +85,7 @@ export default function DownloadItem({
           </div>
           <p
             title={task.software.bundleID}
-            className="mt-1 truncate font-mono text-[11px] text-gray-400 dark:text-gray-500"
+            className="mt-1 truncate font-mono text-[11px] text-gray-500 dark:text-gray-400"
           >
             {task.software.bundleID}
           </p>
@@ -114,7 +114,7 @@ export default function DownloadItem({
       {(isActive || isPaused) && (
         <div className="mt-3">
           <ProgressBar progress={task.progress} label={displayName} />
-          <div className="mt-1.5 flex min-w-0 justify-between gap-3 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <div className="mt-1.5 flex min-w-0 justify-between gap-3 text-xs font-medium tabular-nums text-gray-600 dark:text-gray-400">
             <span>{Math.round(task.progress)}%</span>
             {task.speed && isActive && (
               <span className="max-w-[55%] truncate text-right">
@@ -179,12 +179,12 @@ export default function DownloadItem({
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-lg bg-gray-50 px-2.5 py-2 dark:bg-gray-800/60">
-      <dt className="truncate text-[10px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">
+      <dt className="truncate text-[10px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
         {label}
       </dt>
       <dd
         title={value}
-        className="mt-0.5 truncate text-xs font-medium text-gray-700 dark:text-gray-200"
+        className="mt-0.5 truncate text-xs font-medium tabular-nums text-gray-800 dark:text-gray-200"
       >
         {value}
       </dd>

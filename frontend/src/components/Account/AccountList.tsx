@@ -19,7 +19,7 @@ export default function AccountList() {
       action={
         <Link
           to="/accounts/add"
-          className="inline-flex min-h-10 items-center rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+          className="inline-flex min-h-10 items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
         >
           {t('accounts.add')}
         </Link>
@@ -30,10 +30,10 @@ export default function AccountList() {
           {t('accounts.loading')}
         </div>
       ) : accounts.length === 0 ? (
-        <div className="my-4 flex flex-col items-center justify-center rounded-3xl bg-white px-6 py-16 text-center shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10">
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950">
+        <div className="my-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/70 px-6 py-14 text-center dark:border-gray-800 dark:bg-gray-900/30">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
             <svg
-              className="h-8 w-8 text-blue-600 dark:text-blue-400"
+              className="h-7 w-7 text-blue-600 dark:text-blue-400"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -46,15 +46,15 @@ export default function AccountList() {
               />
             </svg>
           </div>
-          <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
+          <h3 className="mb-1.5 text-base font-semibold text-gray-900 dark:text-white">
             {t('accounts.empty')}
           </h3>
-          <p className="mb-6 max-w-full whitespace-nowrap text-[clamp(0.5625rem,2.8vw,0.875rem)] leading-relaxed tracking-[-0.015em] text-gray-500 dark:text-gray-400">
+          <p className="mb-6 max-w-md text-sm leading-6 text-gray-600 dark:text-gray-400">
             {t('accounts.emptyDesc')}
           </p>
           <Link
             to="/accounts/add"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
           >
             <svg
               className="w-4 h-4"
@@ -73,7 +73,7 @@ export default function AccountList() {
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10">
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
           <div className="divide-y divide-gray-100 dark:divide-gray-800">
             {accounts.map((account) => {
               const countryCode =
@@ -87,12 +87,12 @@ export default function AccountList() {
                   className={({ isActive }) =>
                     `flex items-center gap-4 p-4 transition-colors ${
                       isActive
-                        ? 'bg-blue-50 dark:bg-blue-950/50'
-                        : 'hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-gray-800/70 dark:active:bg-gray-800'
+                        ? 'bg-blue-50/70 dark:bg-blue-950/40'
+                        : 'hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-gray-800/60 dark:active:bg-gray-800'
                     }`
                   }
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-lg font-semibold text-white">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-base font-semibold text-blue-700 ring-1 ring-blue-200/70 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-500/30">
                     {(account.firstName || account.email)
                       .charAt(0)
                       .toUpperCase()}
@@ -101,13 +101,13 @@ export default function AccountList() {
                     <p className="truncate font-semibold text-gray-900 dark:text-white">
                       {account.firstName} {account.lastName}
                     </p>
-                    <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                    <p className="truncate text-sm text-gray-600 dark:text-gray-400">
                       {account.email}
                     </p>
                   </div>
                   <div
                     title={countryName}
-                    className="max-w-24 shrink-0 truncate rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400 sm:px-3"
+                    className="max-w-28 shrink-0 truncate rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300 sm:px-3"
                   >
                     <span className="sm:hidden">{countryCode}</span>
                     <span className="hidden truncate sm:block">

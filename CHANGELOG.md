@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 — 2026-12-06
+
+- Refine overall UI visual hierarchy, contrast (WCAG AA+), spacing, and typography: replace purple-blue gradients on Home and Accounts with a restrained Apple developer-tool palette, add `tabular-nums` alignment for metrics/versions/progress, and unify `rounded-xl` cards and dashed empty-state containers.
+
 ## 1.3.1 — 2026-12-06
 
 - Default locally uploaded IPAs to favorited (`favorite: true`) so they are excluded from automatic time and space cleanup unless explicitly unfavorited.

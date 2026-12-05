@@ -24,15 +24,15 @@ export default function Sidebar() {
   const { t } = useTranslation();
 
   return (
-    <aside className="sticky top-0 z-30 hidden h-screen h-[100dvh] w-[17rem] flex-col border-r border-gray-200/80 bg-white/75 shadow-[1px_0_0_rgba(255,255,255,0.7),8px_0_32px_rgba(28,28,30,0.035)] backdrop-blur-2xl backdrop-saturate-150 transition-colors duration-200 dark:border-gray-800/80 dark:bg-gray-900/80 dark:shadow-[1px_0_0_rgba(255,255,255,0.025),8px_0_32px_rgba(0,0,0,0.15)] md:flex">
+    <aside className="sticky top-0 z-30 hidden h-screen h-[100dvh] w-60 flex-col border-r border-gray-200 bg-white/90 backdrop-blur-xl transition-colors duration-200 dark:border-gray-800 dark:bg-gray-900/90 md:flex">
       <div className="px-5 pb-4 pt-5">
         <div className="flex items-center gap-3">
           <img
             src="/icon-192x192.png"
             alt=""
-            className="h-10 w-10 rounded-[11px] shadow-[0_2px_8px_rgba(0,0,0,0.14)] ring-1 ring-black/5 dark:ring-white/10"
+            className="h-9 w-9 rounded-[10px] ring-1 ring-black/5 dark:ring-white/10"
           />
-          <h1 className="text-[17px] font-semibold tracking-[-0.015em] text-gray-900 dark:text-white">Asspp Web</h1>
+          <h1 className="text-base font-semibold tracking-[-0.015em] text-gray-900 dark:text-white">Asspp Web</h1>
         </div>
       </div>
 
@@ -43,10 +43,10 @@ export default function Sidebar() {
             to={item.to}
             end={item.to === '/'}
             className={({ isActive }) =>
-              `flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors ${
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-blue-600 text-white shadow-[0_5px_14px_rgba(0,122,255,0.22)] dark:bg-blue-500 dark:shadow-[0_5px_18px_rgba(10,132,255,0.18)]'
-                  : 'text-gray-600 hover:bg-white/80 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/75 dark:hover:text-white'
+                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
+                  : 'text-gray-600 hover:bg-gray-100/80 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/70 dark:hover:text-white'
               }`
             }
           >

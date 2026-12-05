@@ -67,72 +67,68 @@ export default function HomePage() {
 
   return (
     <PageContainer>
-      <div className="space-y-8 pb-4">
-        <section className="relative isolate min-h-80 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-500 to-indigo-500 px-6 py-8 sm:min-h-96 sm:px-10 sm:py-10 dark:from-blue-700 dark:via-blue-600 dark:to-indigo-700">
-          <div
-            aria-hidden="true"
-            className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-cyan-300/30 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-purple-300/25 blur-3xl"
-          />
-
-          <div className="relative z-10 flex min-h-64 max-w-xl flex-col items-start justify-center sm:min-h-76">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-white" />
-              App Store · AssppWeb v{APP_VERSION}
+      <div className="space-y-6 pb-4">
+        <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-8">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 dark:border-blue-900/70 dark:bg-blue-950/70 dark:text-blue-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                <span className="tabular-nums">App Store · AssppWeb v{APP_VERSION}</span>
+              </div>
+              <h1 className="text-2xl font-semibold leading-tight tracking-[-0.025em] text-gray-900 dark:text-white sm:text-3xl">
+                {t('home.welcome')}
+              </h1>
+              <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300 sm:text-base">
+                {t('home.subtitle')}
+              </p>
+              <Link
+                to={primaryAction.to}
+                className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus-visible:ring-offset-gray-900"
+              >
+                {primaryAction.label}
+                <ArrowRightIcon />
+              </Link>
             </div>
-            <h1 className="max-w-full whitespace-nowrap text-[clamp(1.5rem,7vw,1.875rem)] font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              {t('home.welcome')}
-            </h1>
-            <p className="mt-4 max-w-full whitespace-nowrap text-[clamp(0.625rem,3.1vw,1rem)] leading-relaxed tracking-[-0.015em] text-blue-50 sm:max-w-lg sm:text-lg sm:leading-7">
-              {t('home.subtitle')}
-            </p>
-            <Link
-              to={primaryAction.to}
-              className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-600"
+
+            <div
+              aria-hidden="true"
+              className="hidden w-56 shrink-0 grid-cols-2 gap-3 rounded-2xl border border-gray-200/80 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-950/60 lg:grid"
             >
-              {primaryAction.label}
-              <ArrowRightIcon />
-            </Link>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-6 -right-5 hidden h-64 w-64 rotate-3 grid-cols-2 gap-3 rounded-[2.5rem] border border-white/20 bg-white/10 p-5 backdrop-blur-md lg:grid"
-          >
-            <div className="flex items-center justify-center rounded-3xl bg-gradient-to-br from-cyan-300 to-blue-500 text-white">
-              <SearchGlyph className="h-10 w-10" />
-            </div>
-            <div className="flex items-center justify-center rounded-3xl bg-gradient-to-br from-violet-300 to-indigo-500 text-white">
-              <AccountGlyph className="h-10 w-10" />
-            </div>
-            <div className="flex items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-300 to-teal-500 text-white">
-              <DownloadGlyph className="h-10 w-10" />
-            </div>
-            <div className="flex items-center justify-center rounded-3xl bg-white text-2xl font-semibold text-blue-600">
-              A
+              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-white text-blue-600 dark:border-gray-800 dark:bg-gray-900 dark:text-blue-400">
+                <SearchGlyph className="h-8 w-8" />
+              </div>
+              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-white text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+                <AccountGlyph className="h-8 w-8" />
+              </div>
+              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-white text-emerald-600 dark:border-gray-800 dark:bg-gray-900 dark:text-emerald-400">
+                <DownloadGlyph className="h-8 w-8" />
+              </div>
+              <div className="flex h-24 items-center justify-center rounded-xl border border-gray-200/70 bg-blue-50/70 text-xl font-semibold text-blue-700 dark:border-gray-800 dark:bg-blue-950/50 dark:text-blue-300">
+                IPA
+              </div>
             </div>
           </div>
         </section>
 
         <section aria-label={t('home.welcome')} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
+            to="/accounts"
             icon={<AccountGlyph className="h-5 w-5" />}
-            iconClassName="bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
+            iconClassName="bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400"
             label={t('home.stats.accounts')}
             value={stats.accounts}
           />
           <StatCard
+            to="/downloads"
             icon={<DownloadGlyph className="h-5 w-5" />}
-            iconClassName="bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-400"
+            iconClassName="bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
             label={t('home.stats.downloads')}
             value={stats.downloads}
           />
           <StatCard
+            to="/downloads"
             icon={<PackageGlyph className="h-5 w-5" />}
-            iconClassName="bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400"
+            iconClassName="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400"
             label={t('home.stats.packages')}
             value={stats.packages}
           />
@@ -141,22 +137,22 @@ export default function HomePage() {
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <ActionCard
             to="/accounts/add"
-            icon={<AccountGlyph className="h-6 w-6" />}
-            iconClassName="bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
+            icon={<AccountGlyph className="h-5 w-5" />}
+            iconClassName="bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400"
             title={t('home.actions.addAccount')}
             description={t('home.actions.addAccountDesc')}
           />
           <ActionCard
             to="/search"
-            icon={<SearchGlyph className="h-6 w-6" />}
-            iconClassName="bg-orange-100 text-orange-600 dark:bg-orange-950 dark:text-orange-400"
+            icon={<SearchGlyph className="h-5 w-5" />}
+            iconClassName="bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400"
             title={t('home.actions.searchApps')}
             description={t('home.actions.searchAppsDesc')}
           />
           <ActionCard
             to="/downloads"
-            icon={<DownloadGlyph className="h-6 w-6" />}
-            iconClassName="bg-purple-100 text-purple-600 dark:bg-purple-950 dark:text-purple-400"
+            icon={<DownloadGlyph className="h-5 w-5" />}
+            iconClassName="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400"
             title={t('home.actions.viewDownloads')}
             description={t('home.actions.viewDownloadsDesc')}
           />
@@ -167,31 +163,36 @@ export default function HomePage() {
 }
 
 function StatCard({
+  to,
   icon,
   iconClassName,
   label,
   value,
 }: {
+  to: string;
   icon: ReactNode;
   iconClassName: string;
   label: string;
   value: number;
 }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+    <Link
+      to={to}
+      className="rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-blue-300 hover:bg-gray-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-700 dark:hover:bg-gray-800/40 dark:focus-visible:ring-offset-gray-950"
+    >
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">{value}</p>
+          <p className="text-sm font-medium text-gray-600 dark:text-gray-400">{label}</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-gray-900 dark:text-white">{value}</p>
         </div>
         <div
           aria-hidden="true"
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconClassName}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClassName}`}
         >
           {icon}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -211,19 +212,19 @@ function ActionCard({
   return (
     <Link
       to={to}
-      className="group flex min-h-44 flex-col rounded-2xl border border-gray-200 bg-white p-5 transition-colors hover:border-blue-300 hover:bg-blue-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-700 dark:hover:bg-blue-950/20 dark:focus-visible:ring-offset-gray-950"
+      className="group flex min-h-40 flex-col rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-blue-300 hover:bg-gray-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-700 dark:hover:bg-gray-800/40 dark:focus-visible:ring-offset-gray-950"
     >
       <div className="flex items-start justify-between gap-4">
-        <div aria-hidden="true" className={`flex h-12 w-12 items-center justify-center rounded-2xl ${iconClassName}`}>
+        <div aria-hidden="true" className={`flex h-11 w-11 items-center justify-center rounded-xl ${iconClassName}`}>
           {icon}
         </div>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-colors group-hover:bg-blue-600 group-hover:text-white dark:bg-gray-800 dark:text-gray-400">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors group-hover:bg-blue-600 group-hover:text-white dark:bg-gray-800 dark:text-gray-400">
           <ArrowRightIcon />
         </span>
       </div>
       <div className="mt-auto pt-5">
         <h2 className="text-base font-semibold text-gray-900 dark:text-white">{title}</h2>
-        <p className="mt-1 text-sm leading-5 text-gray-500 dark:text-gray-400">{description}</p>
+        <p className="mt-1 text-sm leading-5 text-gray-600 dark:text-gray-400">{description}</p>
       </div>
     </Link>
   );
