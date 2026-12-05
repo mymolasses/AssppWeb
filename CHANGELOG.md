@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.5 — 2026-12-06
+
+- Fix fake auth-expiration (`2034`/`2042`) errors on downloads and version history for Server Anisette (`native`) accounts by restoring direct `nativeStore` execution instead of attempting unsigned browser Wisp Store requests first.
+
 ## 1.3.4 — 2026-12-06
 
 - Use a hybrid fast Store path for Server Anisette (`native`) accounts: keep Server Anisette as the default sign-in method for reliable Apple 2FA authentication, while routing version history, version metadata, and download-info through the fast browser Wisp path first (with automatic native Store fallback when Apple requires AMD/native recovery).
