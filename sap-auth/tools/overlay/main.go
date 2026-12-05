@@ -40,8 +40,21 @@ func main() {
 	if err = os.WriteFile(filepath.Join(target, "pkg", "appstore", "asspp_web.go"), data, 0600); err != nil {
 		panic(err)
 	}
+	for _, rel := range []string{
+		filepath.Join("internal", "store", "backend.go"),
+		filepath.Join("internal", "store", "emulator", "runtime.go"),
+	} {
+		orig, readErr := os.ReadFile(filepath.Join(module.Dir, rel))
+		if readErr != nil {
+			panic(readErr)
+		}
+		if writeErr := os.WriteFile(filepath.Join(target, rel), orig, 0600); writeErr != nil {
+			panic(writeErr)
+		}
+	}
+	_ = os.Remove(filepath.Join(target, "internal", "store", "emulator", "asspp_pool.go"))
+	_ = os.Remove(filepath.Join(target, "internal", "store", "asspp_fast_test.go"))
 	for _, extra := range [][2]string{
-		{"bridge/emulator_pool.go.txt", filepath.Join("internal", "store", "emulator", "asspp_pool.go")},
 		{"bridge/backend_fast.go.txt", filepath.Join("internal", "store", "asspp_fast.go")},
 	} {
 		content, readErr := os.ReadFile(extra[0])
@@ -53,24 +66,14 @@ func main() {
 		}
 	}
 	patchFile(
-		filepath.Join(target, "internal", "store", "emulator", "runtime.go"),
-		"func Open(ctx context.Context, imageData []byte, prepared storeprofile.Data) (*Runtime, error) {\n\treturn open(ctx, imageData, prepared, false)\n}",
-		"func Open(ctx context.Context, imageData []byte, prepared storeprofile.Data) (*Runtime, error) {\n\tif r := popWarmRuntime(ctx); r != nil {\n\t\treturn r, nil\n\t}\n\treturn open(ctx, imageData, prepared, false)\n}",
-	)
-	patchFile(
 		filepath.Join(target, "internal", "store", "backend.go"),
 		"\tif e.operation == \"bag-direct\" {",
-		"\tif e.operation == \"bag-direct\" || isDirectBypass(e.operation, request.URL) {",
+		"\tif e.operation == \"bag-direct\" || IsDirectBypass(e.operation, request) {",
 	)
 	patchFile(
 		filepath.Join(target, "internal", "store", "backend.go"),
 		"\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\", Timeout: request.Timeout})(direct)",
-		"\t\tif e.operation == \"bag-direct\" {\n\t\t\treturn cachedBagFetch(request.URL, func() (*http.Response, error) {\n\t\t\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\", Timeout: request.Timeout})(direct)\n\t\t\t})\n\t\t}\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: e.operation, Timeout: request.Timeout})(direct)",
-	)
-	patchFile(
-		filepath.Join(target, "internal", "store", "backend.go"),
-		"\tif e.operation == \"sap\" {\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\"})(request)\n\t}",
-		"\tif e.operation == \"sap\" {\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\"})(request)\n\t}\n\tif isDirectBypass(e.operation, request.URL.String()) {\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: e.operation, Stream: e.operation == \"transfer\"})(request)\n\t}",
+		"\t\tif e.operation == \"bag-direct\" {\n\t\t\treturn CachedBagFetch(direct, func() (*http.Response, error) {\n\t\t\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\", Timeout: request.Timeout})(direct)\n\t\t\t})\n\t\t}\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: e.operation, Timeout: request.Timeout})(direct)",
 	)
 	for _, name := range []string{"mod", "sum"} {
 		data, err = os.ReadFile("go." + name)

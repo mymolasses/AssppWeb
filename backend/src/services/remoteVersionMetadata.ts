@@ -44,7 +44,7 @@ async function fetchRange(url: string, start: number, length: number) {
       chunks.push(Buffer.from(chunk));
     }
     if (received !== length) throw new Error('Truncated package response');
-    return { data: Buffer.concat(chunks), size: Number(match[3]) };
+    return { data: Buffer.concat(chunks), size: Number(match[3]), finalUrl: url };
   }
   throw new Error('Too many package redirects');
 }
@@ -70,6 +70,7 @@ class PackageReader extends Reader {
     }
     const result = await fetchRange(this.url, start, fetched);
     if (result.size !== this.size) throw new Error('Package size changed');
+    this.url = result.finalUrl;
     this.windowStart = start;
     this.window = result.data;
     return result.data.subarray(0, length);
@@ -117,9 +118,9 @@ export function metadataFromPlist(data: Buffer, modified: Date) {
 }
 
 export async function readRemoteVersionMetadata(url: string) {
-  const { size } = await fetchRange(url, 0, 1);
+  const { size, finalUrl } = await fetchRange(url, 0, 1);
   if (!Number.isSafeInteger(size) || size <= 0) throw new Error('Invalid package size');
-  const zip = await fromReader(new PackageReader(url, size), size);
+  const zip = await fromReader(new PackageReader(finalUrl, size), size);
   try {
     for await (const entry of zip) {
       if (!/^Payload\/[^/]+\.app\/Info\.plist$/.test(entry.filename)) continue;

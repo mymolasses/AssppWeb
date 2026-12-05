@@ -70,7 +70,7 @@ export async function prepareIpaForOTA(packagePath: string): Promise<void> {
 type SAPHelperResponse = SAPAuthResult &
   SAPKBSyncResult & { prepared?: boolean; [key: string]: unknown };
 
-const MAX_WORKERS = 4;
+const MAX_WORKERS = 1;
 const MAX_WAITING = 32;
 const WORKER_IDLE_TTL_MS = 10 * 60 * 1000;
 
@@ -121,8 +121,15 @@ class SAPWorker {
         this.current = null;
         pending.cleanup();
         try {
-          pending.resolve(JSON.parse(line) as SAPHelperResponse);
+          const parsed = JSON.parse(line) as SAPHelperResponse;
+          if (parsed.id !== undefined && String(parsed.id) !== pending.id) {
+            this.destroy();
+            pending.reject(new Error('SAP authentication helper returned out-of-order response'));
+            return;
+          }
+          pending.resolve(parsed);
         } catch {
+          this.destroy();
           pending.reject(new Error('SAP authentication helper returned invalid JSON'));
         }
       }
@@ -255,13 +262,10 @@ process.once('exit', () => {
 });
 
 export function prewarmSAPWorker(): void {
-  if (process.env.VITEST || allWorkers.size > 0) return;
-  try {
-    const worker = acquireWorker();
-    idleWorkers.push(worker);
-  } catch {
+  if (process.env.VITEST || allWorkers.size > 0 || activeHelpers > 0) return;
+  void runSAPHelper({ operation: 'warmup' }).catch(() => {
     // Helper binary may be absent in non-Docker local dev; fail silently.
-  }
+  });
 }
 
 function acquireWorker(): SAPWorker {
@@ -291,11 +295,23 @@ export async function runSAPHelper(
 ): Promise<SAPHelperResponse> {
   if (signal?.aborted) throw new Error('Apple request cancelled');
   if (waitingHelpers.length >= MAX_WAITING) throw new Error('Apple helper is busy; try again shortly');
-  await new Promise<void>((resolve) => {
+  await new Promise<void>((resolve, reject) => {
     if (activeHelpers < MAX_WORKERS) {
       activeHelpers++;
       resolve();
-    } else waitingHelpers.push(resolve);
+      return;
+    }
+    const onWake = () => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    };
+    const onAbort = () => {
+      const idx = waitingHelpers.indexOf(onWake);
+      if (idx !== -1) waitingHelpers.splice(idx, 1);
+      reject(new Error('Apple request cancelled'));
+    };
+    waitingHelpers.push(onWake);
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
   try {
     if (signal?.aborted) throw new Error('Apple request cancelled');

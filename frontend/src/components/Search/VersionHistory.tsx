@@ -10,6 +10,7 @@ import { useUiPreferencesStore } from '../../store/uiPreferences';
 import { useSettingsStore } from '../../store/settings';
 import { listVersions } from '../../apple/versionFinder';
 import { getVersionMetadata } from '../../apple/versionLookup';
+import { usesNativeStore } from '../../apple/nativeStore';
 import { getErrorMessage } from '../../utils/error';
 import { preferredAccountEmail } from '../../utils/accountSelection';
 import type { Software, VersionMetadata } from '../../types';
@@ -75,7 +76,9 @@ export default function VersionHistory() {
     try {
       const result = await listVersions(account, app);
       setVersions(result.versions);
-      await updateAccount({ ...account, cookies: result.updatedCookies });
+      if (!usesNativeStore(account)) {
+        await updateAccount({ ...account, cookies: result.updatedCookies });
+      }
     } catch (e) {
       addToast(getErrorMessage(e, t('search.versions.loadFailed')), 'error');
     } finally {
@@ -99,7 +102,9 @@ export default function VersionHistory() {
     try {
       const result = await getVersionMetadata(account, app, versionId);
       setVersionMeta((prev) => ({ ...prev, [versionId]: result.metadata }));
-      await updateAccount({ ...account, cookies: result.updatedCookies });
+      if (!usesNativeStore(account)) {
+        await updateAccount({ ...account, cookies: result.updatedCookies });
+      }
     } catch {
       // Keep the version ID visible if Apple does not return metadata.
     } finally {

@@ -8,7 +8,11 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	apphttp "github.com/majd/ipatool/v2/pkg/http"
 )
+
+const maxBagCacheBytes = 2 << 20
 
 type bagCacheEntry struct {
 	statusCode int
@@ -22,11 +26,19 @@ var (
 	bagCacheEntries = map[string]bagCacheEntry{}
 )
 
-func isDirectBypass(operation, rawURL string) bool {
-	if operation == "transfer" {
-		return true
+// IsDirectBypass only permits unauthenticated, bodyless public GET/HEAD
+// catalog requests to skip the AMS emulator VM. All structured commerce
+// requests (including XMLPayload POSTs such as /wa/ent/download) must go
+// through upstream AMS encoding and signing.
+func IsDirectBypass(_ string, request apphttp.Request) bool {
+	if request.Payload != nil || request.ActionSigner != nil {
+		return false
 	}
-	parsed, err := url.Parse(rawURL)
+	method := strings.ToUpper(strings.TrimSpace(request.Method))
+	if method != "" && method != http.MethodGet && method != http.MethodHead {
+		return false
+	}
+	parsed, err := url.Parse(request.URL)
 	if err != nil {
 		return false
 	}
@@ -34,11 +46,18 @@ func isDirectBypass(operation, rawURL string) bool {
 	return host == "uclient-api.itunes.apple.com" ||
 		host == "apps.apple.com" ||
 		host == "itunes.apple.com" ||
-		strings.HasSuffix(host, ".mzstatic.com") ||
-		strings.Contains(parsed.Path, "/wa/ent/download")
+		strings.HasSuffix(host, ".mzstatic.com")
 }
 
-func cachedBagFetch(rawURL string, do func() (*http.Response, error)) (*http.Response, error) {
+func CachedBagFetch(req *http.Request, do func() (*http.Response, error)) (*http.Response, error) {
+	if req == nil || req.URL == nil {
+		return do()
+	}
+	method := strings.ToUpper(strings.TrimSpace(req.Method))
+	if (method != "" && method != http.MethodGet) || strings.TrimSpace(req.Header.Get("X-Apple-Store-Front")) != "" {
+		return do()
+	}
+	rawURL := req.URL.String()
 	now := time.Now()
 	bagCacheMu.Lock()
 	if entry, ok := bagCacheEntries[rawURL]; ok && now.Before(entry.expiresAt) {
@@ -57,11 +76,26 @@ func cachedBagFetch(rawURL string, do func() (*http.Response, error)) (*http.Res
 	if err != nil || resp == nil || resp.StatusCode != http.StatusOK {
 		return resp, err
 	}
-	body, readErr := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-	_ = resp.Body.Close()
+	if len(resp.Header.Values("Set-Cookie")) > 0 {
+		return resp, nil
+	}
+	body, readErr := io.ReadAll(io.LimitReader(resp.Body, maxBagCacheBytes+1))
 	if readErr != nil {
+		_ = resp.Body.Close()
 		return nil, readErr
 	}
+	if len(body) > maxBagCacheBytes {
+		origBody := resp.Body
+		resp.Body = struct {
+			io.Reader
+			io.Closer
+		}{
+			Reader: io.MultiReader(bytes.NewReader(body), origBody),
+			Closer: origBody,
+		}
+		return resp, nil
+	}
+	_ = resp.Body.Close()
 
 	bagCacheMu.Lock()
 	if len(bagCacheEntries) > 64 {

@@ -101,7 +101,6 @@ func (fixedMachine) ReadPassword(int) ([]byte, error) { return nil, errors.New("
 func main() {
 	encoder := json.NewEncoder(os.Stdout)
 	if len(os.Args) > 1 && os.Args[1] == "--worker" {
-		go startWorkerWarmPool()
 		scanner := bufio.NewScanner(os.Stdin)
 		scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
 		for scanner.Scan() {

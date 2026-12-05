@@ -1,4 +1,5 @@
 import { withOperation } from '../store/operations';
+import { nativeStore, usesNativeStore } from './nativeStore';
 import { fetchStoreDownloadProduct } from './storeDownloadProduct';
 import type { Account, Software } from '../types';
 
@@ -6,6 +7,17 @@ async function listVersionsInternal(
   account: Account,
   app: Software,
 ): Promise<{ versions: string[]; updatedCookies: typeof account.cookies }> {
+  if (usesNativeStore(account)) {
+    const result = await nativeStore('versions', account, app);
+    if (!Array.isArray(result.versions) || result.versions.length === 0) {
+      throw new Error('No versions found');
+    }
+    return {
+      versions: [...result.versions].reverse(),
+      updatedCookies: result.cookies ?? account.cookies,
+    };
+  }
+
   const { dict, updatedCookies } = await fetchStoreDownloadProduct(account, app);
   if (dict.failureType) {
     throw new Error(dict.customerMessage || `Store error ${dict.failureType}`);

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.8 — 2026-12-06
+
+- Fix the `v1.3.7` 20-second regression on Apple Store version history and metadata lookups: remove `/wa/ent/download` from direct HTTP bypass and restrict direct bypass strictly to bodyless public `GET`/`HEAD` catalog requests so `XMLPayload` commerce POSTs are always plist-encoded by upstream `AppleMediaServices`.
+- Fix `bag.xml` cache region-poisoning and truncation edge cases by only caching unscoped device bags without `X-Apple-Store-Front` or `Set-Cookie` headers.
+- Remove the racy background Unicorn VM warm pool and `Do()` redirect-breaking bypass, and cap `asspp-sap-auth` worker concurrency to 1 with proper `warmup` readiness handshake, response ID validation, and abort cleanup to eliminate CPU/memory contention on 2-vCPU hosts.
+- Route native version history directly through `nativeStore('versions')`, remove the duplicate `sendDownloadProduct` fallback in iOS version metadata lookup, reuse resolved CDN URLs across ZIP Range reads, and prevent stale `VersionHistory` cookie writebacks from clobbering rotated `nativeState`.
+
 ## 1.3.7 — 2026-12-06
 
 - Bypass the redundant second `AppleMediaServices` VM on `ent/download` requests (which already carry Go-computed `X-Apple-AMD`, `kbsync`, and `X-Token` headers), cutting ~2.5-3s per version list, metadata, and download-info call.

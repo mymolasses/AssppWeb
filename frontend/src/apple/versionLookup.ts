@@ -1,11 +1,19 @@
-import { nativeStore, usesNativeStore } from './nativeStore';
 import { withOperation } from '../store/operations';
 import { apiPost } from '../api/client';
+import { nativeStore, usesNativeStore } from './nativeStore';
 import { fetchStoreDownloadProduct } from './storeDownloadProduct';
 import type { Account, Software, VersionMetadata } from '../types';
 
 const VERSION_META_CACHE_MAX = 500;
 const versionMetaCache = new Map<string, VersionMetadata>();
+
+function cacheVersionMetadata(cacheKey: string, metadata: VersionMetadata) {
+  if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
+    const oldestKey = versionMetaCache.keys().next().value;
+    if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
+  }
+  versionMetaCache.set(cacheKey, metadata);
+}
 
 async function getVersionMetadataInternal(
   account: Account,
@@ -21,42 +29,13 @@ async function getVersionMetadataInternal(
     }
   }
 
-  if (usesNativeStore(account)) {
-    if (app.kind !== 'mac-software') {
-      try {
-        const { dict, updatedCookies } = await fetchStoreDownloadProduct(account, app, versionId);
-        if (!dict.failureType) {
-          const songList = dict.songList as Record<string, any>[] | undefined;
-          const url = songList?.[0]?.URL;
-          if (typeof url === 'string' && url) {
-            const metadata = await apiPost<VersionMetadata>('/api/apple/version-metadata', {
-              downloadURL: url,
-            });
-            if (useCache) {
-              if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
-                const oldestKey = versionMetaCache.keys().next().value;
-                if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
-              }
-              versionMetaCache.set(cacheKey, metadata);
-            }
-            return { metadata, updatedCookies };
-          }
-        }
-      } catch {
-        // Fall back to native metadata extraction when Node Range parsing fails.
-      }
-    }
+  if (usesNativeStore(account) && app.kind === 'mac-software') {
     const result = await nativeStore('metadata', account, app, versionId);
     if (!result.metadata) throw new Error('Missing version metadata');
-    if (useCache) {
-      if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
-        const oldestKey = versionMetaCache.keys().next().value;
-        if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
-      }
-      versionMetaCache.set(cacheKey, result.metadata);
-    }
+    if (useCache) cacheVersionMetadata(cacheKey, result.metadata);
     return { metadata: result.metadata, updatedCookies: result.cookies ?? account.cookies };
   }
+
   const { dict, updatedCookies } = await fetchStoreDownloadProduct(account, app, versionId);
   if (dict.failureType) {
     throw new Error(dict.customerMessage || `Store error ${dict.failureType}`);
@@ -68,13 +47,7 @@ async function getVersionMetadataInternal(
   const metadata = await apiPost<VersionMetadata>('/api/apple/version-metadata', {
     downloadURL: item.URL,
   });
-  if (useCache) {
-    if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
-      const oldestKey = versionMetaCache.keys().next().value;
-      if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
-    }
-    versionMetaCache.set(cacheKey, metadata);
-  }
+  if (useCache) cacheVersionMetadata(cacheKey, metadata);
   return { metadata, updatedCookies };
 }
 
