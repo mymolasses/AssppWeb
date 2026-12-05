@@ -1,4 +1,4 @@
-import { spawn } from 'child_process';
+import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import { config } from '../config.js';
 
 export interface SAPAuthCookie {
@@ -67,96 +67,244 @@ export async function prepareIpaForOTA(packagePath: string): Promise<void> {
   if (!result.prepared || result.error) throw new Error('IPA streaming preparation failed');
 }
 
-function runSAPChild(
-  input:
-    | SAPAuthRequest
-    | (SAPKBSyncRequest & { operation: 'kbsync' })
-    | { operation: 'prepare-ipa'; packagePath: string }
-    | Record<string, unknown>,
-  signal?: AbortSignal,
-): Promise<SAPAuthResult & SAPKBSyncResult & { prepared?: boolean; [key: string]: unknown }> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(config.sapAuthHelperPath, [], {
-      signal,
+type SAPHelperResponse = SAPAuthResult &
+  SAPKBSyncResult & { prepared?: boolean; [key: string]: unknown };
+
+const MAX_WORKERS = 4;
+const MAX_WAITING = 32;
+const WORKER_IDLE_TTL_MS = 10 * 60 * 1000;
+
+interface PendingWorkerRequest {
+  id: string;
+  resolve: (res: SAPHelperResponse) => void;
+  reject: (err: Error) => void;
+  cleanup: () => void;
+}
+
+class SAPWorker {
+  readonly child: ChildProcessWithoutNullStreams;
+  private buffer = '';
+  private current: PendingWorkerRequest | null = null;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private closed = false;
+
+  constructor(private readonly onClosed: (worker: SAPWorker) => void) {
+    this.child = spawn(config.sapAuthHelperPath, ['--worker'], {
       stdio: ['pipe', 'pipe', 'pipe'],
       env: {
         ...process.env,
         XDG_CACHE_HOME: process.env.XDG_CACHE_HOME || `${config.dataDir}/cache`,
       },
     });
+    this.child.stdout.setEncoding('utf8');
+    this.child.stderr.setEncoding('utf8');
 
-    let stdout = '';
-    let stderr = '';
-    let settled = false;
-
-    const finish = (callback: () => void) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      callback();
-    };
-
-    const timeout = setTimeout(() => {
-      child.kill('SIGKILL');
-      finish(() => reject(new Error('SAP authentication helper timed out')));
-    }, config.sapAuthTimeoutMs);
-
-    child.stdout.setEncoding('utf8');
-    child.stderr.setEncoding('utf8');
-    child.stdout.on('data', (chunk: string) => {
-      stdout += chunk;
-      if (Buffer.byteLength(stdout) > MAX_HELPER_OUTPUT_BYTES) {
-        child.kill('SIGKILL');
-        finish(() => reject(new Error('SAP authentication response is too large')));
+    this.child.stdout.on('data', (chunk: string) => {
+      this.buffer += chunk;
+      if (Buffer.byteLength(this.buffer) > MAX_HELPER_OUTPUT_BYTES) {
+        const pending = this.current;
+        this.current = null;
+        this.destroy();
+        if (pending) {
+          pending.cleanup();
+          pending.reject(new Error('SAP authentication response is too large'));
+        }
+        return;
+      }
+      let newlineIndex: number;
+      while ((newlineIndex = this.buffer.indexOf('\n')) !== -1) {
+        const line = this.buffer.slice(0, newlineIndex).trim();
+        this.buffer = this.buffer.slice(newlineIndex + 1);
+        if (!line) continue;
+        const pending = this.current;
+        if (!pending) continue;
+        this.current = null;
+        pending.cleanup();
+        try {
+          pending.resolve(JSON.parse(line) as SAPHelperResponse);
+        } catch {
+          pending.reject(new Error('SAP authentication helper returned invalid JSON'));
+        }
       }
     });
-    child.stderr.on('data', (chunk: string) => {
-      if (Buffer.byteLength(stderr) < MAX_HELPER_OUTPUT_BYTES) stderr += chunk;
-    });
-    child.on('error', (error) => {
-      finish(() => reject(error));
-    });
-    child.on('close', (code) => {
-      finish(() => {
-        if (!stdout.trim()) {
-          reject(
-            new Error(
-              code === 0 ? 'SAP authentication helper returned no response' : 'Apple helper failed; retry the request',
-            ),
-          );
-          return;
-        }
-        try {
-          resolve(
-            JSON.parse(stdout) as SAPAuthResult & SAPKBSyncResult & { prepared?: boolean; [key: string]: unknown },
-          );
-        } catch {
-          reject(new Error('SAP authentication helper returned invalid JSON'));
-        }
-      });
+
+    this.child.stderr.on('data', () => {
+      // Drain stderr to prevent pipe backpressure without retaining sensitive diagnostics.
     });
 
-    child.stdin.end(JSON.stringify(input));
-  });
+    this.child.on('error', (error) => {
+      const pending = this.current;
+      this.current = null;
+      this.destroy();
+      if (pending) {
+        pending.cleanup();
+        pending.reject(error);
+      }
+    });
+
+    this.child.on('close', (code) => {
+      const pending = this.current;
+      this.current = null;
+      this.markClosed();
+      if (pending) {
+        pending.cleanup();
+        pending.reject(
+          new Error(
+            code === 0 ? 'SAP authentication helper returned no response' : 'Apple helper failed; retry the request',
+          ),
+        );
+      }
+    });
+  }
+
+  get isClosed() {
+    return this.closed;
+  }
+
+  touchIdle(onIdleExpire: () => void) {
+    this.clearIdle();
+    this.idleTimer = setTimeout(() => {
+      if (!this.current && !this.closed) {
+        onIdleExpire();
+        this.destroy();
+      }
+    }, WORKER_IDLE_TTL_MS);
+    this.idleTimer.unref?.();
+  }
+
+  clearIdle() {
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = null;
+    }
+  }
+
+  private markClosed() {
+    if (this.closed) return;
+    this.closed = true;
+    this.clearIdle();
+    this.onClosed(this);
+  }
+
+  destroy() {
+    if (this.closed) return;
+    this.markClosed();
+    try {
+      this.child.kill('SIGKILL');
+    } catch {
+      // ignore already exited child
+    }
+  }
+
+  send(input: Record<string, unknown>, id: string, signal?: AbortSignal): Promise<SAPHelperResponse> {
+    if (this.closed || this.current) {
+      return Promise.reject(new Error('SAP worker unavailable'));
+    }
+    this.clearIdle();
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        signal?.removeEventListener('abort', onAbort);
+      };
+
+      const onAbort = () => {
+        if (this.current?.id === id) this.current = null;
+        cleanup();
+        this.destroy();
+        reject(new Error('Apple request cancelled'));
+      };
+
+      const timeout = setTimeout(() => {
+        if (this.current?.id === id) this.current = null;
+        cleanup();
+        this.destroy();
+        reject(new Error('SAP authentication helper timed out'));
+      }, config.sapAuthTimeoutMs);
+
+      if (signal?.aborted) {
+        onAbort();
+        return;
+      }
+      signal?.addEventListener('abort', onAbort, { once: true });
+
+      this.current = { id, resolve, reject, cleanup };
+      try {
+        this.child.stdin.write(`${JSON.stringify({ ...input, id })}\n`);
+      } catch (err) {
+        if (this.current?.id === id) this.current = null;
+        cleanup();
+        this.destroy();
+        reject(err instanceof Error ? err : new Error(String(err)));
+      }
+    });
+  }
 }
 
-let activeHelpers = 0;
+const allWorkers = new Set<SAPWorker>();
+const idleWorkers: SAPWorker[] = [];
 const waitingHelpers: Array<() => void> = [];
+let activeHelpers = 0;
+let nextRequestId = 0;
+
+process.once('exit', () => {
+  for (const worker of allWorkers) worker.destroy();
+});
+
+function acquireWorker(): SAPWorker {
+  while (idleWorkers.length > 0) {
+    const worker = idleWorkers.pop()!;
+    if (!worker.isClosed) {
+      worker.clearIdle();
+      return worker;
+    }
+  }
+  const worker = new SAPWorker((closedWorker) => {
+    allWorkers.delete(closedWorker);
+    const idx = idleWorkers.indexOf(closedWorker);
+    if (idx !== -1) idleWorkers.splice(idx, 1);
+  });
+  allWorkers.add(worker);
+  return worker;
+}
+
 export async function runSAPHelper(
-  input: Parameters<typeof runSAPChild>[0],
+  input:
+    | SAPAuthRequest
+    | (SAPKBSyncRequest & { operation: 'kbsync' })
+    | { operation: 'prepare-ipa'; packagePath: string }
+    | Record<string, unknown>,
   signal?: AbortSignal,
-): ReturnType<typeof runSAPChild> {
+): Promise<SAPHelperResponse> {
   if (signal?.aborted) throw new Error('Apple request cancelled');
-  if (waitingHelpers.length >= 16) throw new Error('Apple helper is busy; try again shortly');
+  if (waitingHelpers.length >= MAX_WAITING) throw new Error('Apple helper is busy; try again shortly');
   await new Promise<void>((resolve) => {
-    if (activeHelpers < 2) {
+    if (activeHelpers < MAX_WORKERS) {
       activeHelpers++;
       resolve();
     } else waitingHelpers.push(resolve);
   });
   try {
     if (signal?.aborted) throw new Error('Apple request cancelled');
-    return await runSAPChild(input, signal);
+    const worker = acquireWorker();
+    const id = String(++nextRequestId);
+    try {
+      const result = await worker.send(input as Record<string, unknown>, id, signal);
+      if (!worker.isClosed) {
+        worker.touchIdle(() => {
+          const idx = idleWorkers.indexOf(worker);
+          if (idx !== -1) idleWorkers.splice(idx, 1);
+        });
+        idleWorkers.push(worker);
+      }
+      return result;
+    } catch (err) {
+      worker.destroy();
+      throw err;
+    }
   } finally {
     const next = waitingHelpers.shift();
     if (next) next();

@@ -36,3 +36,36 @@ it('gives old packages one grace period, preserves favorites across restarts, th
     expect(fs.existsSync(filePath)).toBe(false);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+it('defaults locally uploaded IPAs to favorite so they are excluded from auto-cleanup', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'asspp-local-favorite-'));
+  const sourcePath = path.join(dir, 'packages', 'local-upload', '_incoming', 'test.ipa');
+  fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
+  fs.writeFileSync(sourcePath, 'fixture');
+  const moduleURL = pathToFileURL(path.resolve('src/services/downloadManager.ts')).href;
+  const script = `
+    const dm = await import(${JSON.stringify(moduleURL)});
+    const task = dm.createUploadedTask(
+      { id: 1, bundleID: 'com.example.local', name: 'Local', version: '1.0', artistName: '', sellerName: '', description: '', averageUserRating: 0, userRatingCount: 0, artworkUrl: '', screenshotUrls: [], minimumOsVersion: '15.0', releaseDate: '2020-01-01T00:00:00Z', primaryGenreName: 'Utilities' },
+      'local-upload',
+      ${JSON.stringify(sourcePath)},
+    );
+    task.retentionStartedAt = '2020-01-01T00:00:00Z';
+    dm.runTimeCleanup();
+    console.log(JSON.stringify({ favorite: task.favorite, kept: Boolean(dm.getTask(task.id)) }));
+    process.exit(0);
+  `;
+  try {
+    const result = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', script], {
+      env: { ...process.env, DATA_DIR: dir, AUTO_CLEANUP_DAYS: '14', AUTO_CLEANUP_MAX_MB: '0' },
+      encoding: 'utf8',
+      timeout: 20000,
+    });
+    expect(result.status, result.stderr).toBe(0);
+    const lastLine = result.stdout.trim().split('\n').pop() ?? '';
+    const parsed = JSON.parse(lastLine);
+    expect(parsed).toEqual({ favorite: true, kept: true });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

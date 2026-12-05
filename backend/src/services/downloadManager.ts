@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
 import { config, DOWNLOAD_TIMEOUT_MS } from "../config.js";
+import { LOCAL_UPLOAD_ACCOUNT_HASH } from "../constants.js";
 import { inject } from "./sinfInjector.js";
 import { prepareIpaForOTA } from './sapAuth.js';
 import { downloadArtwork, validateArtworkURL } from "./artwork.js";
@@ -236,7 +237,10 @@ function initOnStartup() {
               globallyVisible: item.globallyVisible === true,
               storefrontId: item.storefrontId,
               storefrontSource: item.storefrontSource,
-              favorite: item.favorite === true,
+              favorite:
+                item.favorite === undefined
+                  ? item.accountHash === LOCAL_UPLOAD_ACCOUNT_HASH
+                  : item.favorite === true,
               // Existing packages receive a one-time full retention period.
               retentionStartedAt: item.retentionStartedAt || new Date().toISOString(),
               accountHash: item.accountHash,
@@ -534,6 +538,7 @@ export function createUploadedTask(
     downloadURL: "",
     sinfs: [],
     status: "completed",
+    favorite: accountHash === LOCAL_UPLOAD_ACCOUNT_HASH,
     retentionStartedAt: new Date().toISOString(),
     progress: 100,
     speed: "0 B/s",

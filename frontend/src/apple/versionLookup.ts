@@ -4,14 +4,33 @@ import { apiPost } from '../api/client';
 import { fetchStoreDownloadProduct } from './storeDownloadProduct';
 import type { Account, Software, VersionMetadata } from '../types';
 
+const VERSION_META_CACHE_MAX = 500;
+const versionMetaCache = new Map<string, VersionMetadata>();
+
 async function getVersionMetadataInternal(
   account: Account,
   app: Software,
   versionId: string,
 ): Promise<{ metadata: VersionMetadata; updatedCookies: typeof account.cookies }> {
+  const cacheKey = `${app.id}:${versionId}`;
+  const useCache = import.meta.env.MODE !== 'test';
+  if (useCache) {
+    const cached = versionMetaCache.get(cacheKey);
+    if (cached) {
+      return { metadata: cached, updatedCookies: account.cookies };
+    }
+  }
+
   if (usesNativeStore(account)) {
     const result = await nativeStore('metadata', account, app, versionId);
     if (!result.metadata) throw new Error('Missing version metadata');
+    if (useCache) {
+      if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
+        const oldestKey = versionMetaCache.keys().next().value;
+        if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
+      }
+      versionMetaCache.set(cacheKey, result.metadata);
+    }
     return { metadata: result.metadata, updatedCookies: result.cookies ?? account.cookies };
   }
   const { dict, updatedCookies } = await fetchStoreDownloadProduct(account, app, versionId);
@@ -25,6 +44,13 @@ async function getVersionMetadataInternal(
   const metadata = await apiPost<VersionMetadata>('/api/apple/version-metadata', {
     downloadURL: item.URL,
   });
+  if (useCache) {
+    if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
+      const oldestKey = versionMetaCache.keys().next().value;
+      if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
+    }
+    versionMetaCache.set(cacheKey, metadata);
+  }
   return { metadata, updatedCookies };
 }
 

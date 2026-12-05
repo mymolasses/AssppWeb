@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 — 2026-12-06
+
+- Default locally uploaded IPAs to favorited (`favorite: true`) so they are excluded from automatic time and space cleanup unless explicitly unfavorited.
+- Add persistent `--worker` mode to `asspp-sap-auth` and a pooled worker manager in the backend to keep runtime assets, profiles, and connections warm across Apple authentication, version lookup, metadata, purchase, and download requests.
+- Add in-memory TTL caching and HTTP keep-alive for `/api/bag` and in-memory caching for resolved historical version metadata on the frontend.
+
 ## 1.3.0 — 2026-11-18
 
 - Integrate the official Browser SAP implementation, authentication URL/retry fixes, shared download recovery and already-owned license feedback.

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -25,6 +26,7 @@ type inputCookie struct {
 }
 
 type request struct {
+	ID              string            `json:"id,omitempty"`
 	Platform        appstore.Platform `json:"platform,omitempty"`
 	CacheState      []byte            `json:"cacheState,omitempty"`
 	Account         *accountResponse  `json:"account,omitempty"`
@@ -57,6 +59,7 @@ type accountResponse struct {
 }
 
 type response struct {
+	ID           string            `json:"id,omitempty"`
 	StoreCountry string            `json:"storeCountry,omitempty"`
 	CacheState   []byte            `json:"cacheState,omitempty"`
 	NativeState  []byte            `json:"nativeState,omitempty"`
@@ -97,42 +100,60 @@ func (fixedMachine) ReadPassword(int) ([]byte, error) { return nil, errors.New("
 
 func main() {
 	encoder := json.NewEncoder(os.Stdout)
+	if len(os.Args) > 1 && os.Args[1] == "--worker" {
+		go warmupRuntime()
+		scanner := bufio.NewScanner(os.Stdin)
+		scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
+		for scanner.Scan() {
+			line := strings.TrimSpace(scanner.Text())
+			if line == "" {
+				continue
+			}
+			var payload request
+			if err := json.Unmarshal([]byte(line), &payload); err != nil {
+				_ = encoder.Encode(response{Error: "invalid request"})
+				continue
+			}
+			resp := handleRequest(payload)
+			resp.ID = payload.ID
+			_ = encoder.Encode(resp)
+		}
+		return
+	}
+
 	var payload request
 	if err := json.NewDecoder(os.Stdin).Decode(&payload); err != nil {
 		_ = encoder.Encode(response{Error: "invalid request"})
 		return
 	}
+	_ = encoder.Encode(handleRequest(payload))
+}
+
+func handleRequest(payload request) response {
 	if payload.Operation == "kbsync" {
-		_ = encoder.Encode(kbsyncResponse(payload, generateDownloadKBSync))
-		return
+		return kbsyncResponse(payload, generateDownloadKBSync)
 	}
 	if payload.Operation == "warmup" {
-		_ = encoder.Encode(warmupRuntime())
-		return
+		return warmupRuntime()
 	}
 	if payload.Operation == "prepare-ipa" {
 		if err := prepareIPA(payload.PackagePath); err != nil {
-			_ = encoder.Encode(response{Error: "IPA streaming preparation failed"})
-		} else {
-			_ = encoder.Encode(response{Prepared: true})
+			return response{Error: "IPA streaming preparation failed"}
 		}
-		return
+		return response{Prepared: true}
 	}
 	if payload.Operation != "" && payload.Operation != "download-info" && payload.Operation != "purchase" && payload.Operation != "versions" && payload.Operation != "metadata" {
-		_ = encoder.Encode(response{Error: "unsupported helper operation"})
-		return
+		return response{Error: "unsupported helper operation"}
 	}
 
 	payload.DeviceID = strings.ToLower(strings.TrimSpace(payload.DeviceID))
 	if (payload.Operation == "" && (payload.Email == "" || payload.Password == "")) || len(payload.DeviceID) != 12 {
-		_ = encoder.Encode(response{Error: "email, password, and a 12-character device ID are required"})
-		return
+		return response{Error: "email, password, and a 12-character device ID are required"}
 	}
 
 	jar, err := cookiejar.New(nil)
 	if err != nil {
-		_ = encoder.Encode(response{Error: err.Error()})
-		return
+		return response{Error: err.Error()}
 	}
 	cookieJar := &memoryCookieJar{Jar: jar}
 	seedCookies(cookieJar, payload.ExistingCookies)
@@ -156,15 +177,13 @@ func main() {
 	})
 
 	if payload.Operation != "" {
-		_ = encoder.Encode(storeOperation(store, payload, keychain, cookieJar))
-		return
+		return storeOperation(store, payload, keychain, cookieJar)
 	}
 	result, err := login(store, payload)
 	if err != nil {
 		failure := authenticationFailure(err, cookieJar)
 		failure.NativeState, _ = keychain.Get("anisette-v4")
-		_ = encoder.Encode(failure)
-		return
+		return failure
 	}
 
 	account := result.Account
@@ -183,7 +202,7 @@ func main() {
 	}
 	output.NativeState, _ = keychain.Get("anisette-v4")
 	output.StoreCountry, _ = appstore.AssppStorefrontCountry(store, account.StoreFront)
-	_ = encoder.Encode(response{Account: &output})
+	return response{Account: &output}
 }
 
 func authenticationFailure(err error, jar *memoryCookieJar) response {

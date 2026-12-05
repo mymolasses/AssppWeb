@@ -4,6 +4,10 @@ import { BAG_TIMEOUT_MS, BAG_MAX_BYTES } from '../config.js';
 
 const router = Router();
 const userAgent = 'Configurator/2.17 (Macintosh; OS X 15.2; 24C5089c) AppleWebKit/0620.1.16.11.6';
+const bagAgent = new https.Agent({ keepAlive: true });
+const BAG_CACHE_TTL_MS = 10 * 60 * 1000;
+const BAG_CACHE_MAX_ENTRIES = 256;
+const bagCache = new Map<string, { plist: string; expiresAt: number }>();
 
 // Proxy for Apple's bag endpoint.
 // The bag response is public data (Apple service URLs, no credentials).
@@ -22,6 +26,16 @@ router.get('/bag', async (req: Request, res: Response) => {
     return;
   }
 
+  const cacheKey = guid.toLowerCase();
+  if (!process.env.VITEST) {
+    const cached = bagCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      res.type('text/xml').send(cached.plist);
+      return;
+    }
+    bagCache.delete(cacheKey);
+  }
+
   const url = `https://init.itunes.apple.com/bag.xml?guid=${encodeURIComponent(guid)}`;
 
   try {
@@ -29,6 +43,7 @@ router.get('/bag', async (req: Request, res: Response) => {
       const request = https.get(
         url,
         {
+          agent: bagAgent,
           headers: {
             'User-Agent': userAgent,
             Accept: 'application/xml',
@@ -73,6 +88,16 @@ router.get('/bag', async (req: Request, res: Response) => {
     }
 
     // Return raw plist XML for the client to parse
+    if (!process.env.VITEST) {
+      if (bagCache.size >= BAG_CACHE_MAX_ENTRIES) {
+        const oldestKey = bagCache.keys().next().value;
+        if (oldestKey !== undefined) bagCache.delete(oldestKey);
+      }
+      bagCache.set(cacheKey, {
+        plist: plistMatch[0],
+        expiresAt: Date.now() + BAG_CACHE_TTL_MS,
+      });
+    }
     res.type('text/xml').send(plistMatch[0]);
   } catch (err) {
     console.error('Bag proxy error:', err instanceof Error ? err.message : err);
