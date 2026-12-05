@@ -34,7 +34,8 @@ func isDirectBypass(operation, rawURL string) bool {
 	return host == "uclient-api.itunes.apple.com" ||
 		host == "apps.apple.com" ||
 		host == "itunes.apple.com" ||
-		strings.HasSuffix(host, ".mzstatic.com")
+		strings.HasSuffix(host, ".mzstatic.com") ||
+		strings.Contains(parsed.Path, "/wa/ent/download")
 }
 
 func cachedBagFetch(rawURL string, do func() (*http.Response, error)) (*http.Response, error) {

@@ -18,6 +18,7 @@ import appleAuthRoutes from "./routes/appleAuth.js";
 import versionMetadataRoutes from './routes/versionMetadata.js';
 
 import { backfillPackageRegions } from './services/packageRegions.js';
+import { prewarmSAPWorker } from './services/sapAuth.js';
 
 const app = express();
 
@@ -79,6 +80,7 @@ fs.mkdirSync(config.dataDir, { recursive: true });
 
 server.listen(config.port, () => {
   void backfillPackageRegions().catch(() => console.error('Package region scan failed'));
+  prewarmSAPWorker();
   console.log(`Server listening on port ${config.port}`);
   console.log(`Data directory: ${path.resolve(config.dataDir)}`);
 });

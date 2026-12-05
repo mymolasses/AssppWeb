@@ -254,6 +254,16 @@ process.once('exit', () => {
   for (const worker of allWorkers) worker.destroy();
 });
 
+export function prewarmSAPWorker(): void {
+  if (process.env.VITEST || allWorkers.size > 0) return;
+  try {
+    const worker = acquireWorker();
+    idleWorkers.push(worker);
+  } catch {
+    // Helper binary may be absent in non-Docker local dev; fail silently.
+  }
+}
+
 function acquireWorker(): SAPWorker {
   while (idleWorkers.length > 0) {
     const worker = idleWorkers.pop()!;
@@ -294,10 +304,12 @@ export async function runSAPHelper(
     try {
       const result = await worker.send(input as Record<string, unknown>, id, signal);
       if (!worker.isClosed) {
-        worker.touchIdle(() => {
-          const idx = idleWorkers.indexOf(worker);
-          if (idx !== -1) idleWorkers.splice(idx, 1);
-        });
+        if (idleWorkers.length >= 1) {
+          worker.touchIdle(() => {
+            const idx = idleWorkers.indexOf(worker);
+            if (idx !== -1) idleWorkers.splice(idx, 1);
+          });
+        }
         idleWorkers.push(worker);
       }
       return result;

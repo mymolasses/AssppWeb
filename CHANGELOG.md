@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.7 — 2026-12-06
+
+- Bypass the redundant second `AppleMediaServices` VM on `ent/download` requests (which already carry Go-computed `X-Apple-AMD`, `kbsync`, and `X-Token` headers), cutting ~2.5-3s per version list, metadata, and download-info call.
+- Pre-spawn and keep 1 warm `asspp-sap-auth --worker` alive on backend startup to eliminate first-request cold-start latency after restarts or idle periods.
+
 ## 1.3.6 — 2026-12-06
 
 - Pre-warm up to 2 clean `AppleMediaServices` VMs in the background inside `asspp-sap-auth --worker` so Store requests pop a fresh VM with zero open latency and zero dirty-state reuse.
