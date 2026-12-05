@@ -6,7 +6,7 @@ import Spinner from '../common/Spinner';
 import Alert from '../common/Alert';
 import { useAccounts } from '../../hooks/useAccounts';
 import { useToastStore } from '../../store/toast';
-import { authenticate, AuthenticationError, clearAuthenticationSession } from '../../apple/authenticate';
+import { authenticate, AuthenticationError } from '../../apple/authenticate';
 import { getErrorMessage } from '../../utils/error';
 import {
   generateDeviceId,
@@ -28,7 +28,6 @@ export default function AccountDetail() {
   } = useAccounts();
   const addToast = useToastStore((s) => s.addToast);
 
-  const [chosenMethod, setChosenMethod] = useState<'browser' | 'native'>();
   const [showDelete, setShowDelete] = useState(false);
   const [reauthing, setReauthing] = useState(false);
   const [reauthCode, setReauthCode] = useState('');
@@ -40,7 +39,6 @@ export default function AccountDetail() {
 
   useEffect(() => {
     loadAccounts();
-    setChosenMethod(undefined);
     setAuthCookies(undefined);
     setAuthDeviceId(undefined);
     setNeedsCode(false);
@@ -102,7 +100,7 @@ export default function AccountDetail() {
         code,
         cookies,
         deviceId,
-        chosenMethod ?? currentAccount.authMethod ?? 'native',
+        'native',
         currentAccount.nativeState,
       );
       await updateAccount(updated);
@@ -223,21 +221,6 @@ export default function AccountDetail() {
               <DetailRow label={t('accounts.detail.pod')} value={account.pod} mono />
             )}
           </dl>
-        </section>
-
-        <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
-          <label htmlFor="reauth-method" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('authMode.label')}</label>
-          <select id="reauth-method" disabled={reauthing || needsCode} value={chosenMethod ?? account.authMethod ?? 'native'}
-            className="min-h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white" onChange={(e) => {
-              clearAuthenticationSession(account.deviceIdentifier);
-              setChosenMethod(e.target.value as 'browser' | 'native');
-              setAuthCookies(undefined); setNeedsCode(false); setReauthCode(''); setFreshReauth(false);
-            }}>
-            <option value="browser">{t('authMode.browser')}</option>
-            <option value="native">{t('authMode.native')}</option>
-          </select>
-          <p className="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">{t('authMode.help')}</p>
-          {!account.authMethod && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{t('authMode.legacy')}</p>}
         </section>
         {reauthError && <Alert type="error">{reauthError}</Alert>}
         {needsCode && (

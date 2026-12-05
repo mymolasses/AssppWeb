@@ -1,0 +1,61 @@
+package emulator
+
+import (
+	"context"
+	"sync"
+
+	storeprofile "github.com/majd/ipatool/v2/internal/store/profile"
+)
+
+var (
+	warmPoolOnce sync.Once
+	warmPool     chan *Runtime
+	warmRefill   chan struct{}
+)
+
+// EnableWarmPool pre-initializes up to 2 clean AppleMediaServices runtimes in the
+// background so worker requests pop a fresh VM in ~0ms without reusing dirty state.
+func EnableWarmPool(imageData []byte, prepared storeprofile.Data) {
+	warmPoolOnce.Do(func() {
+		warmPool = make(chan *Runtime, 2)
+		warmRefill = make(chan struct{}, 2)
+		img := append([]byte(nil), imageData...)
+		go func() {
+			fill := func() {
+				for len(warmPool) < cap(warmPool) {
+					r, err := open(context.Background(), img, prepared, false)
+					if err != nil {
+						return
+					}
+					select {
+					case warmPool <- r:
+					default:
+						_ = r.Close()
+						return
+					}
+				}
+			}
+			fill()
+			for range warmRefill {
+				fill()
+			}
+		}()
+	})
+}
+
+func popWarmRuntime(ctx context.Context) *Runtime {
+	if warmPool == nil {
+		return nil
+	}
+	select {
+	case r := <-warmPool:
+		r.ctx = ctx
+		select {
+		case warmRefill <- struct{}{}:
+		default:
+		}
+		return r
+	default:
+		return nil
+	}
+}

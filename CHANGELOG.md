@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.6 — 2026-12-06
+
+- Pre-warm up to 2 clean `AppleMediaServices` VMs in the background inside `asspp-sap-auth --worker` so Store requests pop a fresh VM with zero open latency and zero dirty-state reuse.
+- Bypass ARM64 VM execution for public Apple catalog lookups (`uclient-api.itunes.apple.com`, `apps.apple.com`, `itunes.apple.com`) and CDN `transfer` requests, and cache `bag.xml` in-process for 10 minutes.
+- Read historical IPA `Info.plist` metadata via native Node.js `/api/apple/version-metadata` after obtaining the signed package URL from `nativeStore`, eliminating 3-5 extra VM invocations per version lookup.
+- Remove the unreliable Browser SAP mode selector from Account add/detail forms so accounts consistently use Server Anisette.
+
 ## 1.3.5 — 2026-12-06
 
 - Fix fake auth-expiration (`2034`/`2042`) errors on downloads and version history for Server Anisette (`native`) accounts by restoring direct `nativeStore` execution instead of attempting unsigned browser Wisp Store requests first.

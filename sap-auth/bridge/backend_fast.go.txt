@@ -1,0 +1,80 @@
+package store
+
+import (
+	"bytes"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"sync"
+	"time"
+)
+
+type bagCacheEntry struct {
+	statusCode int
+	header     http.Header
+	body       []byte
+	expiresAt  time.Time
+}
+
+var (
+	bagCacheMu      sync.Mutex
+	bagCacheEntries = map[string]bagCacheEntry{}
+)
+
+func isDirectBypass(operation, rawURL string) bool {
+	if operation == "transfer" {
+		return true
+	}
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return false
+	}
+	host := strings.ToLower(parsed.Hostname())
+	return host == "uclient-api.itunes.apple.com" ||
+		host == "apps.apple.com" ||
+		host == "itunes.apple.com" ||
+		strings.HasSuffix(host, ".mzstatic.com")
+}
+
+func cachedBagFetch(rawURL string, do func() (*http.Response, error)) (*http.Response, error) {
+	now := time.Now()
+	bagCacheMu.Lock()
+	if entry, ok := bagCacheEntries[rawURL]; ok && now.Before(entry.expiresAt) {
+		bagCacheMu.Unlock()
+		return &http.Response{
+			StatusCode:    entry.statusCode,
+			Status:        http.StatusText(entry.statusCode),
+			Header:        entry.header.Clone(),
+			Body:          io.NopCloser(bytes.NewReader(entry.body)),
+			ContentLength: int64(len(entry.body)),
+		}, nil
+	}
+	bagCacheMu.Unlock()
+
+	resp, err := do()
+	if err != nil || resp == nil || resp.StatusCode != http.StatusOK {
+		return resp, err
+	}
+	body, readErr := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	_ = resp.Body.Close()
+	if readErr != nil {
+		return nil, readErr
+	}
+
+	bagCacheMu.Lock()
+	if len(bagCacheEntries) > 64 {
+		clear(bagCacheEntries)
+	}
+	bagCacheEntries[rawURL] = bagCacheEntry{
+		statusCode: resp.StatusCode,
+		header:     resp.Header.Clone(),
+		body:       body,
+		expiresAt:  now.Add(10 * time.Minute),
+	}
+	bagCacheMu.Unlock()
+
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	resp.ContentLength = int64(len(body))
+	return resp, nil
+}

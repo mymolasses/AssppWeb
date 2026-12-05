@@ -22,6 +22,30 @@ async function getVersionMetadataInternal(
   }
 
   if (usesNativeStore(account)) {
+    if (app.kind !== 'mac-software') {
+      try {
+        const { dict, updatedCookies } = await fetchStoreDownloadProduct(account, app, versionId);
+        if (!dict.failureType) {
+          const songList = dict.songList as Record<string, any>[] | undefined;
+          const url = songList?.[0]?.URL;
+          if (typeof url === 'string' && url) {
+            const metadata = await apiPost<VersionMetadata>('/api/apple/version-metadata', {
+              downloadURL: url,
+            });
+            if (useCache) {
+              if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
+                const oldestKey = versionMetaCache.keys().next().value;
+                if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
+              }
+              versionMetaCache.set(cacheKey, metadata);
+            }
+            return { metadata, updatedCookies };
+          }
+        }
+      } catch {
+        // Fall back to native metadata extraction when Node Range parsing fails.
+      }
+    }
     const result = await nativeStore('metadata', account, app, versionId);
     if (!result.metadata) throw new Error('Missing version metadata');
     if (useCache) {
