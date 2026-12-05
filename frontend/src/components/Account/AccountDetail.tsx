@@ -102,7 +102,7 @@ export default function AccountDetail() {
         code,
         cookies,
         deviceId,
-        chosenMethod ?? currentAccount.authMethod ?? 'browser',
+        chosenMethod ?? currentAccount.authMethod ?? 'native',
         currentAccount.nativeState,
       );
       await updateAccount(updated);
@@ -192,7 +192,7 @@ export default function AccountDetail() {
       <div className="max-w-2xl space-y-6">
         <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
           <dl className="divide-y divide-gray-100 dark:divide-gray-800">
-            <DetailRow label={t('authMode.label')} value={account.authMethod ? t('authMode.' + account.authMethod) : t('authMode.browser')} />
+            <DetailRow label={t('authMode.label')} value={account.authMethod ? t('authMode.' + account.authMethod) : t('authMode.native')} />
             <DetailRow
               label={t('accounts.detail.name')}
               value={`${account.firstName} ${account.lastName}`}
@@ -227,7 +227,7 @@ export default function AccountDetail() {
 
         <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
           <label htmlFor="reauth-method" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('authMode.label')}</label>
-          <select id="reauth-method" disabled={reauthing || needsCode} value={chosenMethod ?? account.authMethod ?? 'browser'}
+          <select id="reauth-method" disabled={reauthing || needsCode} value={chosenMethod ?? account.authMethod ?? 'native'}
             className="min-h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-base text-gray-900 transition-colors focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white" onChange={(e) => {
               clearAuthenticationSession(account.deviceIdentifier);
               setChosenMethod(e.target.value as 'browser' | 'native');

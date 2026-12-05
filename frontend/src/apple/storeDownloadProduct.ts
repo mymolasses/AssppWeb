@@ -32,12 +32,30 @@ export async function fetchStoreDownloadProduct(
   app: Software,
   externalVersionId?: string,
 ): Promise<{ dict: Record<string, any>; updatedCookies: typeof account.cookies }> {
+  if (account.authMethod === 'browser') return downloadProduct(account, app, externalVersionId);
   if (usesNativeStore(account)) {
+    try {
+      const fast = await fetchLegacyBrowserDownloadProduct(account, app, externalVersionId);
+      const hasItems = Array.isArray(fast.dict.songList) && fast.dict.songList.length > 0;
+      const failureCode = String(fast.dict.failureType ?? '');
+      if (hasItems || ['2034', '2042', '1008', '9610'].includes(failureCode)) {
+        return fast;
+      }
+    } catch {
+      // Fall back to the native ipatool Store helper when Apple requires AMD/native recovery.
+    }
     const result = await nativeStore('download-info', account, app, externalVersionId);
     if (!result.plist) throw new Error('Store returned no download response');
     return { dict: parsePlist(result.plist) as Record<string, any>, updatedCookies: result.cookies ?? account.cookies };
   }
-  if (account.authMethod === 'browser') return downloadProduct(account, app, externalVersionId);
+  return fetchLegacyBrowserDownloadProduct(account, app, externalVersionId);
+}
+
+async function fetchLegacyBrowserDownloadProduct(
+  account: Account,
+  app: Software,
+  externalVersionId?: string,
+): Promise<{ dict: Record<string, any>; updatedCookies: typeof account.cookies }> {
   const deviceId = account.deviceIdentifier;
   let cookies = [...account.cookies];
   const bag = await fetchBag(deviceId);

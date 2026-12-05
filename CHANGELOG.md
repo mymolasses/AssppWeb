@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4 — 2026-12-06
+
+- Use a hybrid fast Store path for Server Anisette (`native`) accounts: keep Server Anisette as the default sign-in method for reliable Apple 2FA authentication, while routing version history, version metadata, and download-info through the fast browser Wisp path first (with automatic native Store fallback when Apple requires AMD/native recovery).
+
 ## 1.3.3 — 2026-12-06
 
 - Default new and legacy account sign-in to fast Browser SAP mode instead of server-side ARM64 Anisette emulation (~1-2s vs ~40s on VPS), with clear mode labels and no silent fallback.

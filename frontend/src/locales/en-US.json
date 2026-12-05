@@ -611,9 +611,9 @@
   },
   "authMode": {
     "label": "Sign-in method",
-    "browser": "Browser SAP (Recommended · Fast)",
-    "native": "Server Anisette (Compatibility · Slower)",
-    "help": "Browser SAP authenticates directly in your browser with fast store queries. Server Anisette emulates Apple frameworks on the server (slower). Modes never switch automatically.",
+    "browser": "Browser SAP (Browser-only)",
+    "native": "Server Anisette (Recommended · Reliable login + Fast queries)",
+    "help": "Server Anisette handles Apple login & 2FA reliably while version history, metadata, and downloads use the fast direct path first. Browser SAP signs in purely in the browser and may time out on some Apple endpoints.",
     "legacy": "This account is from an older version. Refresh sign-in to enable the selected method."
   }
 }

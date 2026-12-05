@@ -21,7 +21,28 @@ async function getVersionMetadataInternal(
     }
   }
 
-  if (usesNativeStore(account)) {
+  try {
+    const { dict, updatedCookies } = await fetchStoreDownloadProduct(account, app, versionId);
+    if (dict.failureType) {
+      throw new Error(dict.customerMessage || `Store error ${dict.failureType}`);
+    }
+    const songList = dict.songList as Record<string, any>[] | undefined;
+    if (!songList?.length) throw new Error('No items in response');
+    const item = songList[0];
+    if (typeof item.URL !== 'string' || !item.URL) throw new Error('Missing IPA download URL');
+    const metadata = await apiPost<VersionMetadata>('/api/apple/version-metadata', {
+      downloadURL: item.URL,
+    });
+    if (useCache) {
+      if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
+        const oldestKey = versionMetaCache.keys().next().value;
+        if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
+      }
+      versionMetaCache.set(cacheKey, metadata);
+    }
+    return { metadata, updatedCookies };
+  } catch (error) {
+    if (!usesNativeStore(account)) throw error;
     const result = await nativeStore('metadata', account, app, versionId);
     if (!result.metadata) throw new Error('Missing version metadata');
     if (useCache) {
@@ -33,25 +54,6 @@ async function getVersionMetadataInternal(
     }
     return { metadata: result.metadata, updatedCookies: result.cookies ?? account.cookies };
   }
-  const { dict, updatedCookies } = await fetchStoreDownloadProduct(account, app, versionId);
-  if (dict.failureType) {
-    throw new Error(dict.customerMessage || `Store error ${dict.failureType}`);
-  }
-  const songList = dict.songList as Record<string, any>[] | undefined;
-  if (!songList?.length) throw new Error('No items in response');
-  const item = songList[0];
-  if (typeof item.URL !== 'string' || !item.URL) throw new Error('Missing IPA download URL');
-  const metadata = await apiPost<VersionMetadata>('/api/apple/version-metadata', {
-    downloadURL: item.URL,
-  });
-  if (useCache) {
-    if (versionMetaCache.size >= VERSION_META_CACHE_MAX) {
-      const oldestKey = versionMetaCache.keys().next().value;
-      if (oldestKey !== undefined) versionMetaCache.delete(oldestKey);
-    }
-    versionMetaCache.set(cacheKey, metadata);
-  }
-  return { metadata, updatedCookies };
 }
 
 export function getVersionMetadata(account: Account, app: Software, versionId: string) {

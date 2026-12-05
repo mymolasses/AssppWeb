@@ -16,7 +16,7 @@ export default function AddAccountForm() {
   const { t } = useTranslation();
   const addToast = useToastStore((s) => s.addToast);
 
-  const [authMethod, setAuthMethod] = useState<'browser' | 'native'>('browser');
+  const [authMethod, setAuthMethod] = useState<'browser' | 'native'>('native');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
