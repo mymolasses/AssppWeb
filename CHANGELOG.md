@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.11 — 2026-12-06
+
+- Support optional `QUICK_LINKS` server environment configuration exposed via `/api/settings`, rendering a Bento quick-jump portal section on the Home page for external services (such as Cloudflare Tunnel endpoints) without hardcoding personal domains in source control.
+
 ## 1.3.10 — 2026-12-06
 
 - Completely reimagine the application shell and visual language in Apple Light Bento 2.0: replace the legacy left sidebar with a floating frosted-glass top navigation pill bar on desktop and a floating rounded pill dock on mobile, over a spacious `#F2F2F5` alabaster Bento canvas.

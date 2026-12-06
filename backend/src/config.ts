@@ -2,6 +2,45 @@ import { createRequire } from 'node:module';
 import { createHash } from "crypto";
 import { timingSafeEqual } from "crypto";
 
+export interface QuickLink {
+  name: string;
+  url: string;
+  group?: string;
+  desc?: string;
+  icon?: string;
+}
+
+export function parseQuickLinks(raw?: string): QuickLink[] {
+  if (!raw || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const links: QuickLink[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      const name = typeof item.name === 'string' ? item.name.trim() : '';
+      const rawUrl = typeof item.url === 'string' ? item.url.trim() : '';
+      if (!name || !rawUrl) continue;
+      let parsedUrl: URL;
+      try {
+        parsedUrl = new URL(rawUrl);
+      } catch {
+        continue;
+      }
+      if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') continue;
+      const entry: QuickLink = { name, url: parsedUrl.href };
+      if (typeof item.group === 'string' && item.group.trim()) entry.group = item.group.trim();
+      if (typeof item.desc === 'string' && item.desc.trim()) entry.desc = item.desc.trim();
+      if (typeof item.icon === 'string' && item.icon.trim()) entry.icon = item.icon.trim();
+      links.push(entry);
+      if (links.length >= 24) break;
+    }
+    return links;
+  } catch {
+    return [];
+  }
+}
+
 export const config = {
   appVersion: createRequire(import.meta.url)('../package.json').version as string,
   port: parseInt(process.env.PORT || "8080"),
@@ -27,6 +66,7 @@ export const config = {
     process.env.SAP_AUTH_HELPER_PATH || "/usr/local/bin/asspp-sap-auth",
   sapAuthTimeoutMs:
     parseInt(process.env.SAP_AUTH_TIMEOUT_MS || "300000", 10) || 300000,
+  quickLinks: parseQuickLinks(process.env.QUICK_LINKS),
 };
 
 export const accessPasswordHash = config.accessPassword
