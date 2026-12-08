@@ -1,15 +1,20 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import PageContainer from '../Layout/PageContainer';
+import Alert from '../common/Alert';
 import AppIcon from '../common/AppIcon';
 import CountrySelect from '../common/CountrySelect';
+import Spinner from '../common/Spinner';
 import { useAccounts } from '../../hooks/useAccounts';
 import { useDownloadAction } from '../../hooks/useDownloadAction';
 import { useSettingsStore } from '../../store/settings';
 import { useToastStore } from '../../store/toast';
 import { useUiPreferencesStore } from '../../store/uiPreferences';
-import { lookupApp } from '../../api/search';
+import { lookupApp, parseSearchInput } from '../../api/search';
+import { usesNativeStore } from '../../apple/nativeStore';
 import { listVersions } from '../../apple/versionFinder';
+import { preferredAccountEmail } from '../../utils/accountSelection';
+import { createDelistedSoftwarePlaceholder } from '../../utils/delisted';
 import { getErrorMessage } from '../../utils/error';
 import { countryCodeMap, storeIdToCountry } from '../../apple/config';
 import type { Software } from '../../types';
@@ -29,10 +34,11 @@ export default function AddDownload() {
   } = useDownloadAction();
 
   const [bundleId, setBundleId] = useState('');
-  const [country, setCountry] = useState(defaultCountry);
+  const [country, setCountry] = useState(defaultCountry || 'US');
   const [countryTouched, setCountryTouched] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState(selectedAccountEmail);
   const [app, setApp] = useState<Software | null>(null);
+  const [isDelisted, setIsDelisted] = useState(false);
   const [versions, setVersions] = useState<string[]>([]);
   const [selectedVersion, setSelectedVersion] = useState('');
   const [step, setStep] = useState<'lookup' | 'ready' | 'versions'>('lookup');
@@ -56,29 +62,32 @@ export default function AddDownload() {
     t(`countries.${a}`, a).localeCompare(t(`countries.${b}`, b)),
   );
 
-  const filteredAccounts = useMemo(() => {
-    return accounts.filter((a) => storeIdToCountry(a.store) === country);
+  const orderedAccounts = useMemo(() => {
+    const matching = accounts.filter(
+      (a) => storeIdToCountry(a.store) === country,
+    );
+    const others = accounts.filter(
+      (a) => storeIdToCountry(a.store) !== country,
+    );
+    return [...matching, ...others];
   }, [accounts, country]);
 
   useEffect(() => {
-    if (filteredAccounts.length > 0) {
-      if (
-        !selectedAccount ||
-        !filteredAccounts.find((a) => a.email === selectedAccount)
-      ) {
-        const nextAccount = filteredAccounts.some(
-          (a) => a.email === selectedAccountEmail,
-        )
-          ? selectedAccountEmail
-          : filteredAccounts[0].email;
-        setSelectedAccount(nextAccount);
-        setSelectedAccountEmail(nextAccount);
-      }
-    } else if (selectedAccount !== '') {
-      setSelectedAccount('');
+    if (accounts.length === 0) {
+      if (selectedAccount !== '') setSelectedAccount('');
+      return;
     }
+    if (accounts.some((a) => a.email === selectedAccount)) return;
+    const next = preferredAccountEmail(
+      accounts,
+      selectedAccountEmail,
+      country,
+    );
+    setSelectedAccount(next);
+    setSelectedAccountEmail(next);
   }, [
-    filteredAccounts,
+    accounts,
+    country,
     selectedAccount,
     selectedAccountEmail,
     setSelectedAccountEmail,
@@ -96,16 +105,27 @@ export default function AddDownload() {
 
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
-    if (!bundleId.trim()) return;
+    const raw = bundleId.trim();
+    if (!raw) return;
     setLoadingAction('lookup');
+    setVersions([]);
+    setSelectedVersion('');
     try {
-      const result = await lookupApp(bundleId.trim(), country);
-      if (!result) {
-        addToast(t('downloads.add.notFound'), 'error');
+      const result = await lookupApp(raw, country);
+      if (result) {
+        setApp(result);
+        setIsDelisted(false);
+        setStep('ready');
         return;
       }
-      setApp(result);
-      setStep('ready');
+      const parsed = parseSearchInput(raw);
+      if (parsed.type === 'appStoreId' && Number(parsed.value) > 0) {
+        setApp(createDelistedSoftwarePlaceholder(Number(parsed.value)));
+        setIsDelisted(true);
+        setStep('ready');
+        return;
+      }
+      addToast(t('downloads.add.notFound'), 'error');
     } catch (e) {
       addToast(getErrorMessage(e, t('downloads.add.lookupFailed')), 'error');
     } finally {
@@ -131,7 +151,9 @@ export default function AddDownload() {
     try {
       const result = await listVersions(account, app);
       setVersions(result.versions);
-      await updateAccount({ ...account, cookies: result.updatedCookies });
+      if (!usesNativeStore(account)) {
+        await updateAccount({ ...account, cookies: result.updatedCookies });
+      }
       setStep('versions');
     } catch (e) {
       addToast(getErrorMessage(e, t('downloads.add.versionsFailed')), 'error');
@@ -154,28 +176,28 @@ export default function AddDownload() {
 
   return (
     <PageContainer title={t('downloads.add.title')}>
-      <div className="min-w-0 space-y-6">
+      <div className="min-w-0 space-y-5">
         <form
           onSubmit={handleLookup}
-          className="min-w-0 space-y-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-5"
+          className="bento-card min-w-0 space-y-3.5 p-4 sm:space-y-4 sm:p-6"
         >
           <div className="min-w-0">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1.5 block text-xs font-medium text-[#6E6E73] sm:text-sm dark:text-[#A1A1A6]">
               {t('downloads.add.bundleId')}
             </label>
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+            <div className="flex min-w-0 items-center gap-2">
               <input
                 type="text"
                 value={bundleId}
                 onChange={(e) => setBundleId(e.target.value)}
                 placeholder={t('downloads.add.placeholder')}
-                className="min-h-11 w-full min-w-0 flex-1 rounded-xl border-0 bg-gray-100 px-4 py-2 text-base text-gray-900 focus:ring-2 focus:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-gray-800 dark:text-white"
+                className="bento-field w-full min-w-0 flex-1 rounded-full px-4 py-2.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px]"
                 disabled={isLoading}
               />
               <button
                 type="submit"
                 disabled={isLoading || !bundleId.trim()}
-                className="min-h-11 min-w-0 whitespace-normal break-words rounded-full bg-blue-600 px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
+                className="bento-btn-primary shrink-0 whitespace-nowrap px-5 py-2.5 text-sm transition-colors disabled:cursor-not-allowed"
               >
                 {loadingAction === 'lookup'
                   ? t('downloads.add.lookingUp')
@@ -183,28 +205,46 @@ export default function AddDownload() {
               </button>
             </div>
           </div>
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+
+          <div className="grid min-w-0 grid-cols-2 gap-2 border-t border-black/[0.05] pt-3.5 sm:gap-3 dark:border-white/[0.07]">
             <CountrySelect
               value={country}
               onChange={(v) => {
                 setCountry(v);
                 setCountryTouched(true);
+                const matching = accounts.find(
+                  (a) => storeIdToCountry(a.store) === v,
+                );
+                if (matching) {
+                  setSelectedAccount(matching.email);
+                  setSelectedAccountEmail(matching.email);
+                }
               }}
               availableCountryCodes={availableCountryCodes}
               allCountryCodes={allCountryCodes}
               disabled={isLoading}
-              className="min-h-11 w-full min-w-0 max-w-full truncate disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 dark:disabled:bg-gray-800/50 dark:disabled:text-gray-400"
+              className="min-h-10 w-full min-w-0 max-w-full truncate rounded-full py-2 pl-3 text-xs sm:min-h-11 sm:text-sm"
             />
             <select
               value={selectedAccount}
-              disabled={isLoading || filteredAccounts.length === 0}
+              onChange={(e) => {
+                setSelectedAccount(e.target.value);
+                setSelectedAccountEmail(e.target.value);
+              }}
+              disabled={isLoading || orderedAccounts.length === 0}
+              aria-label={t('search.product.account')}
+              className="bento-field min-h-10 w-full min-w-0 max-w-full truncate rounded-full py-2 pl-3 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-55 sm:min-h-11 sm:text-sm"
             >
-              {filteredAccounts.length > 0 ? (
-                filteredAccounts.map((a) => (
-                  <option key={a.email} value={a.email}>
-                    {a.firstName} {a.lastName} ({a.email})
-                  </option>
-                ))
+              {orderedAccounts.length > 0 ? (
+                orderedAccounts.map((a) => {
+                  const cc = storeIdToCountry(a.store);
+                  return (
+                    <option key={a.email} value={a.email}>
+                      {cc ? `[${cc}] ` : ''}
+                      {a.firstName} {a.lastName} ({a.email})
+                    </option>
+                  );
+                })
               ) : (
                 <option value="">
                   {t('downloads.add.noAccountsForRegion')}
@@ -215,10 +255,10 @@ export default function AddDownload() {
         </form>
 
         {!app && !isLoading && (
-          <div className="flex min-w-0 flex-col items-center justify-center rounded-3xl bg-white px-5 py-14 text-center shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:px-6">
-            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950">
+          <div className="bento-empty flex min-w-0 flex-col items-center justify-center px-5 py-14 text-center sm:px-6">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E]">
               <svg
-                className="h-8 w-8 text-blue-600 dark:text-blue-400"
+                className="h-7 w-7 text-[#0071E3] dark:text-[#2997FF]"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -231,51 +271,54 @@ export default function AddDownload() {
                 />
               </svg>
             </div>
-            <h3 className="mb-2 min-w-0 break-words text-center text-lg font-semibold text-gray-900 [overflow-wrap:anywhere] dark:text-white">
+            <h3 className="mb-1.5 min-w-0 break-words text-center text-[17px] font-semibold text-[#1D1D1F] [overflow-wrap:anywhere] dark:text-[#F5F5F7]">
               {t('downloads.add.emptyTitle')}
             </h3>
-            <p className="max-w-sm min-w-0 break-words text-center text-sm text-gray-500 [overflow-wrap:anywhere] dark:text-gray-400">
+            <p className="max-w-sm min-w-0 break-words text-center text-sm text-[#515154] [overflow-wrap:anywhere] dark:text-[#A1A1A6]">
               {t('downloads.add.emptyDesc')}
             </p>
           </div>
         )}
 
         {app && (
-          <div className="min-w-0 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10 sm:p-6">
-            <div className="mb-4 flex min-w-0 items-start gap-4">
+          <div className="bento-card min-w-0 space-y-4 p-5 sm:p-6">
+            {isDelisted && (
+              <Alert type="warning">
+                {t('search.delisted.productNotice', { id: app.id })}
+              </Alert>
+            )}
+
+            <div className="flex min-w-0 items-start gap-4">
               <AppIcon url={app.artworkUrl} name={app.name} size="md" />
               <div className="min-w-0 flex-1">
                 <p
                   title={app.name}
-                  className="min-w-0 break-words font-medium text-gray-900 [overflow-wrap:anywhere] dark:text-white"
+                  className="min-w-0 break-words font-semibold text-[#1D1D1F] [overflow-wrap:anywhere] dark:text-[#F5F5F7]"
                 >
                   {app.name}
                 </p>
                 <p
                   title={app.artistName}
-                  className="min-w-0 break-words text-sm text-gray-500 [overflow-wrap:anywhere] dark:text-gray-400"
+                  className="min-w-0 break-words text-sm text-[#515154] [overflow-wrap:anywhere] dark:text-[#A1A1A6]"
                 >
                   {app.artistName}
                 </p>
-                <p
-                  title={`${app.version} - ${app.formattedPrice ?? t('search.product.free')}`}
-                  className="min-w-0 break-all text-sm text-gray-400 dark:text-gray-500"
-                >
-                  v{app.version} -{' '}
-                  {app.formattedPrice ?? t('search.product.free')}
+                <p className="mt-0.5 min-w-0 break-all text-xs text-[#6E6E73] dark:text-[#A1A1A6]">
+                  v{app.version} ·{' '}
+                  {app.bundleID || `ID ${app.id}`}
                 </p>
               </div>
             </div>
 
             {step === 'versions' && versions.length > 0 && (
-              <div className="mb-4 min-w-0">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <div className="min-w-0">
+                <label className="mb-1.5 block text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6]">
                   {t('downloads.add.versionOptional')}
                 </label>
                 <select
                   value={selectedVersion}
                   onChange={(e) => setSelectedVersion(e.target.value)}
-                  className="min-h-11 w-full min-w-0 max-w-full truncate rounded-xl border-0 bg-gray-100 px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-gray-800 dark:text-white"
+                  className="bento-field w-full min-w-0 max-w-full truncate rounded-full px-3.5 py-2 text-sm transition-colors"
                 >
                   <option value="">{t('downloads.add.latest')}</option>
                   {versions.map((v) => (
@@ -287,28 +330,49 @@ export default function AddDownload() {
               </div>
             )}
 
-            <div className="grid min-w-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap">
+            <div className="grid min-w-0 grid-flow-col auto-cols-fr gap-2">
               {(app.price === undefined || app.price === 0) && (
                 <button
+                  type="button"
                   onClick={handleGetLicense}
                   disabled={isLoading || !account}
-                  className="min-h-11 min-w-0 whitespace-normal break-words rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-blue-950/60 dark:text-blue-400"
+                  className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-full border border-[#0071E3]/20 bg-[#0071E3]/[0.08] px-2.5 py-2 text-center text-xs font-medium leading-tight text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]"
                 >
                   {loadingAction === 'license'
                     ? t('downloads.add.processing')
                     : t('downloads.add.getLicense')}
                 </button>
               )}
-              {app.kind !== 'mac-software' && step !== 'versions' && (
-                <button
-                  onClick={handleLoadVersions}
-                  disabled={isLoading || !account}
-                  className="min-h-11 min-w-0 whitespace-normal break-words rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                >
-                  {loadingAction === 'versions'
-                    ? t('downloads.add.processing')
-                    : t('downloads.add.selectVersion')}
-                </button>
+              {app.kind !== 'mac-software' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    disabled={isLoading || !account}
+                    className="bento-btn-primary min-h-10 w-full min-w-0 gap-1.5 px-2.5 py-2 text-center text-xs leading-tight transition-colors disabled:cursor-not-allowed"
+                  >
+                    {loadingAction === 'download' && <Spinner />}
+                    <span className="truncate">
+                      {loadingAction === 'download'
+                        ? t('downloads.add.processing')
+                        : t('downloads.add.download')}
+                    </span>
+                  </button>
+                  {step !== 'versions' && (
+                    <button
+                      type="button"
+                      onClick={handleLoadVersions}
+                      disabled={isLoading || !account}
+                      className="bento-btn-secondary min-h-10 w-full min-w-0 px-2.5 py-2 text-center text-xs leading-tight transition-colors disabled:cursor-not-allowed"
+                    >
+                      <span className="truncate">
+                        {loadingAction === 'versions'
+                          ? t('downloads.add.processing')
+                          : t('downloads.add.selectVersion')}
+                      </span>
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>

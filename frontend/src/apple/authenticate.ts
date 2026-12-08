@@ -118,7 +118,7 @@ export async function authenticate(
     'login',
     async () => {
       if (method === 'native') {
-        const state = code ? (pendingNative.get(deviceId) ?? nativeState) : nativeState;
+        const state = pendingNative.get(deviceId) ?? nativeState;
         return serverAuthenticate(email, password, code, existingCookies, deviceId, state);
       }
       const { Authenticator, AuthenticationError: BrowserError } = await import('./browserAuthenticate');

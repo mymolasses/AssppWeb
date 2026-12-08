@@ -4,6 +4,7 @@ import AppIcon from '../common/AppIcon';
 import Badge from '../common/Badge';
 import ProgressBar from '../common/ProgressBar';
 import PackageQuickActions from './PackageQuickActions';
+import { useSettingsStore } from '../../store/settings';
 import { formatBytes } from '../../utils/format';
 import { LOCAL_UPLOAD_ACCOUNT_HASH } from '../../constants/downloads';
 import type { DownloadTask } from '../../types';
@@ -13,6 +14,7 @@ interface DownloadItemProps {
   preview?: boolean;
   compact?: boolean;
   regionLabel?: string;
+  countryCode?: string;
   onPause: (id: string) => void;
   onResume: (id: string) => void;
   onDelete: (id: string) => void;
@@ -23,11 +25,13 @@ export default function DownloadItem({
   preview = false,
   compact = false,
   regionLabel = '—',
+  countryCode,
   onPause,
   onResume,
   onDelete,
 }: DownloadItemProps) {
   const { t } = useTranslation();
+  const { defaultCountry } = useSettingsStore();
 
   const isActive = task.status === 'downloading' || task.status === 'injecting';
   const isPaused = task.status === 'paused';
@@ -35,6 +39,11 @@ export default function DownloadItem({
   const detailsHref = `/downloads/${task.id}${
     preview ? '?preview=downloads' : ''
   }`;
+  const canOpenAppDetail =
+    !preview &&
+    task.accountHash !== LOCAL_UPLOAD_ACCOUNT_HASH &&
+    task.software.id > 0;
+  const appDetailCountry = countryCode || defaultCountry || 'US';
 
   if (compact) {
     return (
@@ -139,38 +148,49 @@ export default function DownloadItem({
           </div>
         )}
 
-      <div className="mt-auto grid min-w-0 grid-cols-2 gap-2 pt-3.5">
+      <div className="mt-auto grid min-w-0 grid-flow-col auto-cols-fr gap-2 pt-3.5">
+        {canOpenAppDetail && !isActive && !isPaused && (
+          <Link
+            to={`/search/${task.software.id}`}
+            state={{ app: task.software, country: appDetailCountry }}
+            className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-full border border-[#0071E3]/20 bg-[#0071E3]/[0.08] px-2.5 py-2 text-center text-xs font-medium text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]"
+          >
+            <span className="truncate">{t('downloads.package.appDetail')}</span>
+          </Link>
+        )}
         {isActive ? (
           <button
             type="button"
             onClick={() => onPause(task.id)}
-            className="bento-btn-secondary min-h-10 min-w-0 px-3 py-2 text-xs transition-colors"
+            className="bento-btn-secondary min-h-10 min-w-0 px-2.5 py-2 text-xs transition-colors"
           >
-            {t('downloads.package.pause')}
+            <span className="truncate">{t('downloads.package.pause')}</span>
           </button>
         ) : isPaused ? (
           <button
             type="button"
             onClick={() => onResume(task.id)}
-            className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/[0.08] px-3 py-2 text-xs font-medium text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]"
+            className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-full border border-[#0071E3]/25 bg-[#0071E3]/[0.08] px-2.5 py-2 text-xs font-medium text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]"
           >
-            {t('downloads.package.resume')}
+            <span className="truncate">{t('downloads.package.resume')}</span>
           </button>
         ) : (
           <Link
             to={detailsHref}
-            className="bento-btn-secondary min-h-10 min-w-0 px-3 py-2 text-center text-xs transition-colors"
+            className="bento-btn-secondary min-h-10 min-w-0 px-2.5 py-2 text-center text-xs transition-colors"
           >
-            {t('downloads.package.title')}
+            <span className="truncate">{t('downloads.package.title')}</span>
           </Link>
         )}
-        {task.canManage !== false && <button
-          type="button"
-          onClick={() => onDelete(task.id)}
-          className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-full border border-red-500/20 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-100/80 dark:border-red-500/25 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
-        >
-          {t('downloads.package.delete')}
-        </button>}
+        {task.canManage !== false && (
+          <button
+            type="button"
+            onClick={() => onDelete(task.id)}
+            className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-full border border-red-500/20 bg-red-50/70 px-2.5 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-100/80 dark:border-red-500/25 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
+          >
+            <span className="truncate">{t('downloads.package.delete')}</span>
+          </button>
+        )}
       </div>
     </article>
   );

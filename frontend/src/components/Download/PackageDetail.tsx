@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PageContainer from '../Layout/PageContainer';
 import AppIcon from '../common/AppIcon';
@@ -17,6 +17,7 @@ import {
 import { useAccounts } from '../../hooks/useAccounts';
 import { useDownloadAction } from '../../hooks/useDownloadAction';
 import { useDownloads } from '../../hooks/useDownloads';
+import { useSettingsStore } from '../../store/settings';
 import { useToastStore } from '../../store/toast';
 import { listVersions } from '../../apple/versionFinder';
 import { lookupApp } from '../../api/search';
@@ -49,6 +50,7 @@ function PackageDetailContent() {
   } = useDownloads();
   const { accounts } = useAccounts();
   const { startDownload } = useDownloadAction();
+  const { defaultCountry } = useSettingsStore();
   const addToast = useToastStore((state) => state.addToast);
 
   const [savingFavorite, setSavingFavorite] = useState(false);
@@ -93,6 +95,7 @@ function PackageDetailContent() {
       : hashToEmail[task.accountHash];
   const account = accounts.find((item) => item.email === accountEmail);
   const country = task.storefrontId ? packageCountry(task) : (account && storeIdToCountry(account.store));
+  const appDetailCountry = country || defaultCountry || 'US';
   const accountLabel = accountEmail || task.accountHash || t('downloads.visibility.title');
   const appName = task.displayName || task.software.name;
   const taskId = task.id;
@@ -279,6 +282,28 @@ function PackageDetailContent() {
               </div>
             </div>
           </div>
+          {!isLocalUpload && !isPreview && task.software.id > 0 && (
+            <div className="mt-4 grid w-full min-w-0 grid-cols-2 gap-2 sm:max-w-lg">
+              <Link
+                to={`/search/${task.software.id}`}
+                state={{ app: task.software, country: appDetailCountry }}
+                className="bento-btn-primary min-h-10 min-w-0 px-3 py-2 text-center text-xs transition-colors sm:text-sm"
+              >
+                <span className="truncate">
+                  {t('downloads.package.openSiteAppDetail')}
+                </span>
+              </Link>
+              <Link
+                to={`/search/${task.software.id}/versions`}
+                state={{ app: task.software, country: appDetailCountry }}
+                className="bento-btn-secondary min-h-10 min-w-0 px-3 py-2 text-center text-xs transition-colors sm:text-sm"
+              >
+                <span className="truncate">
+                  {t('search.product.versionHistory')}
+                </span>
+              </Link>
+            </div>
+          )}
           {!isLocalUpload && !isPreview && (
             <AppStoreLink
               appId={task.software.id}
@@ -449,43 +474,45 @@ function PackageDetailContent() {
             </p>
           )}
 
-          {canManage && <div className="mt-3 grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">
+          {canManage && <div className="mt-3 grid min-w-0 grid-flow-col auto-cols-fr gap-2">
             {isCompleted && !isLocalUpload && (
               <button
                 type="button"
                 onClick={handleCheckUpdate}
                 disabled={checkingUpdate || (!account && !isPreview)}
-                className="min-h-11 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                className="bento-btn-secondary min-h-11 min-w-0 px-3 py-2 text-xs transition-colors disabled:cursor-not-allowed sm:text-sm"
               >
-                {checkingUpdate
-                  ? t('downloads.package.checkingUpdate')
-                  : t('downloads.package.checkUpdate')}
+                <span className="truncate">
+                  {checkingUpdate
+                    ? t('downloads.package.checkingUpdate')
+                    : t('downloads.package.checkUpdate')}
+                </span>
               </button>
             )}
             {isActive && (
               <button
                 type="button"
                 onClick={handlePause}
-                className="min-h-11 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                className="bento-btn-secondary min-h-11 min-w-0 px-3 py-2 text-xs transition-colors sm:text-sm"
               >
-                {t('downloads.package.pause')}
+                <span className="truncate">{t('downloads.package.pause')}</span>
               </button>
             )}
             {isPaused && (
               <button
                 type="button"
                 onClick={handleResume}
-                className="min-h-11 min-w-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                className="bento-btn-primary min-h-11 min-w-0 px-3 py-2 text-xs transition-colors sm:text-sm"
               >
-                {t('downloads.package.resume')}
+                <span className="truncate">{t('downloads.package.resume')}</span>
               </button>
             )}
             <button
               type="button"
               onClick={handleDelete}
-              className="min-h-11 min-w-0 rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
+              className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-red-500/25 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-100/80 sm:text-sm dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
             >
-              {t('downloads.package.delete')}
+              <span className="truncate">{t('downloads.package.delete')}</span>
             </button>
           </div>}
 

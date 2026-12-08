@@ -622,6 +622,10 @@ async function startDownload(task: DownloadTask) {
     // Re-validate download URL before fetching
     validateDownloadURL(task.downloadURL);
 
+    const artworkPromise = downloadArtwork(task.artworkURL, controller.signal).catch(
+      () => undefined,
+    );
+
     const downloader = new ChunkedDownloader(task.downloadURL, filePath, {
       onProgress: (info) => {
         task.speed = info.speed;
@@ -646,7 +650,7 @@ async function startDownload(task: DownloadTask) {
       task.filePath = undefined;
       throw error;
     }
-    const artwork = await downloadArtwork(task.artworkURL, controller.signal);
+    const artwork = await artworkPromise;
 
     // Add any available license data, metadata, and artwork. Some Apple device
     // downloads omit SINF data; their package is still valid and must keep flowing.

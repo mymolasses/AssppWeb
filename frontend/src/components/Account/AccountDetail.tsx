@@ -249,7 +249,7 @@ export default function AccountDetail() {
 
         {reauthError && <Alert type="error">{reauthError}</Alert>}
 
-        <section className="bento-card space-y-5 p-5 sm:p-6">
+        <section className="bento-card space-y-4 p-5 sm:p-6">
           {needsCode && (
             <div>
               <label
@@ -258,7 +258,7 @@ export default function AccountDetail() {
               >
                 {t('accounts.detail.code')}
               </label>
-              <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2">
                 <input
                   id="reauth-code"
                   type="text"
@@ -283,52 +283,52 @@ export default function AccountDetail() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-3">
             <button
               onClick={handleReauth}
               disabled={reauthing || needsCode}
-              className="bento-btn-primary gap-2 px-5 py-2.5 text-sm transition-colors disabled:cursor-not-allowed"
+              className="bento-btn-primary min-w-0 gap-1.5 px-2.5 py-2.5 text-xs transition-colors disabled:cursor-not-allowed sm:gap-2 sm:px-5 sm:text-sm"
             >
               {reauthing && <Spinner />}
-              {t('accounts.detail.reauth')}
+              <span className="truncate">{t('accounts.detail.reauth')}</span>
             </button>
 
             <button
               onClick={() => navigate('/accounts')}
-              className="bento-btn-secondary px-5 py-2.5 text-sm transition-colors"
+              className="bento-btn-secondary min-w-0 px-2.5 py-2.5 text-xs transition-colors sm:px-5 sm:text-sm"
             >
-              {t('accounts.detail.back')}
+              <span className="truncate">{t('accounts.detail.back')}</span>
             </button>
 
-            <div className="ml-auto flex flex-wrap items-center gap-2">
-              {!showDelete ? (
-                <button
-                  onClick={() => setShowDelete(true)}
-                  className="inline-flex min-h-11 items-center rounded-full border border-red-500/25 bg-red-50/70 px-5 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-100/80 dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
-                >
-                  {t('accounts.detail.delete')}
-                </button>
-              ) : (
-                <>
-                  <span className="text-sm text-[#515154] dark:text-[#A1A1A6]">
-                    {t('accounts.detail.areYouSure')}
-                  </span>
-                  <button
-                    onClick={handleDelete}
-                    className="inline-flex min-h-11 items-center rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700"
-                  >
-                    {t('accounts.detail.confirmDelete')}
-                  </button>
-                  <button
-                    onClick={() => setShowDelete(false)}
-                    className="bento-btn-secondary px-4 py-2.5 text-sm transition-colors"
-                  >
-                    {t('accounts.detail.cancel')}
-                  </button>
-                </>
-              )}
-            </div>
+            <button
+              onClick={() => setShowDelete((prev) => !prev)}
+              className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-red-500/25 bg-red-50/70 px-2.5 py-2.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100/80 sm:ml-auto sm:px-5 sm:text-sm dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
+            >
+              <span className="truncate">{t('accounts.detail.delete')}</span>
+            </button>
           </div>
+
+          {showDelete && (
+            <div className="bento-subcard flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-xs font-medium text-[#515154] sm:text-sm dark:text-[#D1D1D6]">
+                {t('accounts.detail.areYouSure')}
+              </span>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                <button
+                  onClick={() => setShowDelete(false)}
+                  className="bento-btn-secondary min-h-10 px-4 py-2 text-xs transition-colors sm:text-sm"
+                >
+                  {t('accounts.detail.cancel')}
+                </button>
+                <button
+                  onClick={handleDelete}
+                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-red-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-red-700 sm:text-sm"
+                >
+                  {t('accounts.detail.confirmDelete')}
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       </div>
     </PageContainer>

@@ -381,4 +381,28 @@ describe('ProductDetail download action', () => {
       }),
     ]);
   });
+
+  it('renders a delisted recovery view for numeric App IDs when public lookup returns null', async () => {
+    mocks.lookupApp.mockResolvedValueOnce(null);
+    render(
+      <MemoryRouter initialEntries={['/search/999888777']}>
+        <Routes>
+          <Route path="/search/:appId" element={<ProductDetail />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'App #999888777' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('search.delisted.productNotice'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'search.product.download' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'search.product.versionHistory' }),
+    ).toHaveAttribute('href', '/search/999888777/versions');
+  });
 });

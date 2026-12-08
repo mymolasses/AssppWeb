@@ -43,6 +43,7 @@ func main() {
 	for _, rel := range []string{
 		filepath.Join("internal", "store", "backend.go"),
 		filepath.Join("internal", "store", "emulator", "runtime.go"),
+		filepath.Join("internal", "storeauth", "store_amd.go"),
 	} {
 		orig, readErr := os.ReadFile(filepath.Join(module.Dir, rel))
 		if readErr != nil {
@@ -68,18 +69,33 @@ func main() {
 	}
 	patchFile(
 		filepath.Join(target, "internal", "store", "backend.go"),
+		"\ttransport := http.DefaultTransport.(*http.Transport).Clone()\n\ttransport.ResponseHeaderTimeout = 30 * time.Second\n\ttransport.IdleConnTimeout = 90 * time.Second\n\tauthTransport := transport.Clone()",
+		"\ttransport := SharedStoreTransport()\n\tauthTransport := http.DefaultTransport.(*http.Transport).Clone()\n\tauthTransport.ResponseHeaderTimeout = 30 * time.Second\n\tauthTransport.IdleConnTimeout = 90 * time.Second",
+	)
+	patchFile(
+		filepath.Join(target, "internal", "store", "backend.go"),
 		"\tif e.operation == \"bag-direct\" {",
 		"\tif e.operation == \"bag-direct\" || IsDirectBypass(e.operation, request) {",
 	)
 	patchFile(
 		filepath.Join(target, "internal", "store", "backend.go"),
 		"\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\", Timeout: request.Timeout})(direct)",
-		"\t\tif e.operation == \"bag-direct\" {\n\t\t\treturn CachedBagFetch(direct, func() (*http.Response, error) {\n\t\t\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"authenticate\", Timeout: request.Timeout})(direct)\n\t\t\t})\n\t\t}\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: e.operation, Timeout: request.Timeout})(direct)",
+		"\t\tif e.operation == \"bag-direct\" {\n\t\t\treturn CachedBagFetch(direct, func() (*http.Response, error) {\n\t\t\t\treturn e.backend.requestTransport(emulator.Request{Operation: \"bag-direct\", Timeout: request.Timeout})(direct)\n\t\t\t})\n\t\t}\n\t\treturn e.backend.requestTransport(emulator.Request{Operation: e.operation, Timeout: request.Timeout})(direct)",
+	)
+	patchFile(
+		filepath.Join(target, "internal", "store", "backend.go"),
+		"\tif input.Operation == \"purchase\" && bag == nil {\n\t\tresponse, err := b.execute(ctx, emulator.Request{URL: \"https://init.itunes.apple.com/bag.xml?guid=\" + strings.ToUpper(hex.EncodeToString(hardware)), Method: http.MethodGet, Operation: \"bag\"})\n\t\tif err != nil {\n\t\t\treturn nil, fmt.Errorf(\"load purchase bag: %w\", err)\n\t\t}\n\n\t\t_ = response.Body.Close()\n\n\t\tb.mu.Lock()\n\t\tbag = b.bag\n\t\tb.mu.Unlock()\n\t}",
+		"\tif input.Operation == \"purchase\" && bag == nil {\n\t\tloaded, loadErr := LoadCachedPurchaseBag(ctx, b, hardware)\n\t\tif loadErr != nil {\n\t\t\treturn nil, fmt.Errorf(\"load purchase bag: %w\", loadErr)\n\t\t}\n\t\tbag = loaded\n\t}",
 	)
 	patchFile(
 		filepath.Join(target, "internal", "store", "backend.go"),
 		"\tguest, err := emulator.Open(ctx, image, prepared)",
 		"\tguest, err := emulator.OpenForWorker(ctx, image, prepared)",
+	)
+	patchFile(
+		filepath.Join(target, "internal", "storeauth", "store_amd.go"),
+		"\tframework, err := emulator.Open(ctx, bundle.AppleMediaServices, prepared)",
+		"\tframework, err := emulator.OpenForWorker(ctx, bundle.AppleMediaServices, prepared)",
 	)
 	for _, name := range []string{"mod", "sum"} {
 		data, err = os.ReadFile("go." + name)

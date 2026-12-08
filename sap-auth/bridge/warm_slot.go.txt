@@ -8,6 +8,8 @@ import (
 	storeprofile "github.com/majd/ipatool/v2/internal/store/profile"
 )
 
+const maxWarmGuests = 2
+
 type warmInput struct {
 	first *byte
 	len   int
@@ -25,13 +27,14 @@ func warmKey(image []byte, p storeprofile.Data) [4]warmInput {
 
 var workerSlot struct {
 	sync.Mutex
-	key   [4]warmInput
-	guest *Runtime
+	key    [4]warmInput
+	guests [maxWarmGuests]*Runtime
+	count  int
 }
 
-// PrimeWorkerSlot pre-builds one fresh, unused AMS guest runtime under the
-// worker permit when the worker is completely idle, so the next foreground
-// Store request checks it out in O(1) without background CPU contention.
+// PrimeWorkerSlot pre-builds up to two fresh, unused AMS guest runtimes under
+// the worker permit when the worker is completely idle, so both StoreAMDHeaders
+// and Store request encoding check out ready VMs in O(1) without contention.
 func PrimeWorkerSlot(ctx context.Context, image []byte, p storeprofile.Data) error {
 	if ctx == nil {
 		return errors.New("emulator context is nil")
@@ -44,29 +47,34 @@ func PrimeWorkerSlot(ctx context.Context, image []byte, p storeprofile.Data) err
 	workerSlot.Lock()
 	defer workerSlot.Unlock()
 
-	if workerSlot.guest != nil {
-		if workerSlot.key == key {
-			return nil
+	if workerSlot.count > 0 && workerSlot.key != key {
+		for i := 0; i < workerSlot.count; i++ {
+			if workerSlot.guests[i] != nil {
+				_ = workerSlot.guests[i].Close()
+				workerSlot.guests[i] = nil
+			}
 		}
-		_ = workerSlot.guest.Close()
-		workerSlot.guest = nil
+		workerSlot.count = 0
 	}
+	workerSlot.key = key
 
-	guest, err := Open(ctx, image, p)
-	if err != nil {
-		return err
+	for workerSlot.count < maxWarmGuests {
+		guest, err := Open(ctx, image, p)
+		if err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			_ = guest.Close()
+			return err
+		}
+		guest.ctx = context.Background()
+		workerSlot.guests[workerSlot.count] = guest
+		workerSlot.count++
 	}
-	if err := ctx.Err(); err != nil {
-		_ = guest.Close()
-		return err
-	}
-
-	guest.ctx = context.Background()
-	workerSlot.key, workerSlot.guest = key, guest
 	return nil
 }
 
-// OpenForWorker checks out the parked fresh guest if its immutable loader
+// OpenForWorker checks out a parked fresh guest if its immutable loader
 // slices match, otherwise falls back to upstream Open.
 func OpenForWorker(ctx context.Context, image []byte, p storeprofile.Data) (*Runtime, error) {
 	if ctx == nil || ctx.Err() != nil {
@@ -75,8 +83,13 @@ func OpenForWorker(ctx context.Context, image []byte, p storeprofile.Data) (*Run
 
 	key := warmKey(image, p)
 	workerSlot.Lock()
-	guest, matches := workerSlot.guest, workerSlot.key == key
-	workerSlot.guest = nil
+	var guest *Runtime
+	matches := workerSlot.key == key
+	if workerSlot.count > 0 {
+		workerSlot.count--
+		guest = workerSlot.guests[workerSlot.count]
+		workerSlot.guests[workerSlot.count] = nil
+	}
 	workerSlot.Unlock()
 
 	if guest == nil {
@@ -95,13 +108,17 @@ func OpenForWorker(ctx context.Context, image []byte, p storeprofile.Data) (*Run
 	return guest, nil
 }
 
-// CloseWorkerSlot releases any parked guest on worker shutdown.
+// CloseWorkerSlot releases all parked guests on worker shutdown.
 func CloseWorkerSlot() {
 	workerSlot.Lock()
-	guest := workerSlot.guest
-	workerSlot.guest = nil
+	count := workerSlot.count
+	guests := workerSlot.guests
+	workerSlot.guests = [maxWarmGuests]*Runtime{}
+	workerSlot.count = 0
 	workerSlot.Unlock()
-	if guest != nil {
-		_ = guest.Close()
+	for i := 0; i < count; i++ {
+		if guests[i] != nil {
+			_ = guests[i].Close()
+		}
 	}
 }

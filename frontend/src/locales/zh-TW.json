@@ -48,6 +48,32 @@
     "empty": "搜尋應用程式以開始。",
     "emptyDesc": "輸入名稱或 Bundle ID，查找應用程式與授權。",
     "free": "免費",
+    "modes": {
+      "label": "搜尋模式",
+      "catalog": "商店搜尋",
+      "purchased": "已購 / 已下架"
+    },
+    "purchased": {
+      "filterPlaceholder": "篩選已購名稱、Bundle ID 或 App ID...",
+      "refresh": "重新整理",
+      "loading": "讀取中...",
+      "loadingHint": "正在從 Apple 雲端讀取此帳號的已購與已下架應用...",
+      "loadFailed": "讀取已購應用失敗",
+      "count": "{{shown}} / {{total}} 款",
+      "needAccount": "以讀取 Apple ID 已購記錄（含已下架應用）。",
+      "emptyTitle": "暫無已購應用記錄",
+      "emptyDesc": "點擊右上角「重新整理」讀取目前 Apple ID 的全部歷史已購與已下架應用。",
+      "noMatchTitle": "未匹配到已購應用",
+      "noMatchDesc": "可嘗試更換關鍵字，或直接輸入數字 App ID 進入恢復頁下載。"
+    },
+    "delisted": {
+      "tip": "尋找已下架應用？切換上方「已購 / 已下架」從帳號記錄尋找，或直接輸入數字 App ID / App Store 連結恢復下載。",
+      "directTitle": "依 App ID #{{id}} 恢復下載（支援已下架）",
+      "directDesc": "若您的 Apple ID 曾取得此應用，可直接進入詳情頁下載 IPA 或查詢歷史版本。",
+      "directNotFoundDesc": "目前公開商店目錄找不到此應用（可能已下架）。已擁有該應用的帳號仍可直接下載或查看歷史版本。",
+      "openRecovery": "進入恢復頁",
+      "productNotice": "此應用（ID #{{id}}）目前未在公開商店目錄上架（可能已下架）。若所選帳號曾取得此應用，仍可直接點擊「下載」或查看「歷史版本」。"
+    },
     "product": {
       "title": "應用程式詳情",
       "openInAppStore": "AppStore切換至{{region}}地區",
@@ -192,6 +218,11 @@
       "compact": "簡潔",
       "detailed": "詳細"
     },
+    "toolbar": {
+      "expand": "操作與篩選",
+      "collapse": "收起篩選",
+      "reset": "重設"
+    },
     "searchApps": "搜尋要下載的應用程式",
     "deleteConfirm": "刪除此下載？",
     "checkUpdates": "一鍵檢查更新",
@@ -241,6 +272,8 @@
     },
     "package": {
       "title": "安裝包詳情",
+      "appDetail": "應用詳情",
+      "openSiteAppDetail": "本站應用詳情",
       "notFound": "找不到下載。",
       "deleteConfirm": "刪除此下載？",
       "bundleId": "Bundle ID",

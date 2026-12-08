@@ -50,12 +50,38 @@
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search apps or enter bundle ID...",
+    "placeholder": "Search apps, Bundle ID, or App ID...",
     "button": "Search",
     "searching": "Searching...",
     "empty": "Search for apps to get started.",
-    "emptyDesc": "Name or Bundle ID—find apps and licenses.",
+    "emptyDesc": "Enter name, Bundle ID, or numeric App ID to find apps and licenses.",
     "free": "Free",
+    "modes": {
+      "label": "Search mode",
+      "catalog": "App Store",
+      "purchased": "Purchased / Delisted"
+    },
+    "purchased": {
+      "filterPlaceholder": "Filter purchased apps by name, Bundle ID, or App ID...",
+      "refresh": "Refresh",
+      "loading": "Loading...",
+      "loadingHint": "Loading purchased & delisted apps from Apple Cloud...",
+      "loadFailed": "Failed to load purchased apps",
+      "count": "{{shown}} / {{total}}",
+      "needAccount": "to browse Apple ID purchase history (including delisted apps).",
+      "emptyTitle": "No purchased apps found",
+      "emptyDesc": "Tap Refresh to load all purchased and delisted apps for the selected Apple ID.",
+      "noMatchTitle": "No matching purchased apps",
+      "noMatchDesc": "Try another keyword or enter a numeric App ID to open direct recovery."
+    },
+    "delisted": {
+      "tip": "Looking for a delisted app? Switch to “Purchased / Delisted” above, or enter its numeric App ID / App Store URL directly.",
+      "directTitle": "Recover App ID #{{id}} (Delisted / Cross-Region)",
+      "directDesc": "If your Apple ID previously acquired this app, you can open its recovery page to download the IPA or browse version history.",
+      "directNotFoundDesc": "Not listed in the public catalog (likely delisted). Entitled accounts can still download or load historical versions.",
+      "openRecovery": "Open Recovery",
+      "productNotice": "App #{{id}} is not currently listed in the public Store catalog (possibly delisted). If the selected account owns it, you can still tap Download or Version History."
+    },
     "product": {
       "title": "App Details",
       "openInAppStore": "Switch App Store to {{region}}",
@@ -202,6 +228,11 @@
       "compact": "Compact",
       "detailed": "Detailed"
     },
+    "toolbar": {
+      "expand": "Actions & Filters",
+      "collapse": "Hide Filters",
+      "reset": "Reset"
+    },
     "searchApps": "Search for apps to download",
     "deleteConfirm": "Delete this download?",
     "checkUpdates": "Check Updates",
@@ -283,8 +314,8 @@
       "title": "New Download",
       "emptyTitle": "Ready to Create",
       "emptyDesc": "Enter the app's Bundle ID above and select the corresponding account and region to find and create a download task.",
-      "bundleId": "Bundle ID",
-      "placeholder": "com.example.app",
+      "bundleId": "Bundle ID / App ID",
+      "placeholder": "com.example.app or 582007913",
       "lookup": "Look Up",
       "lookingUp": "Looking up...",
       "notFound": "App not found",
@@ -302,6 +333,8 @@
     },
     "package": {
       "title": "Package Details",
+      "appDetail": "App Details",
+      "openSiteAppDetail": "View App Page",
       "notFound": "Download not found.",
       "deleteConfirm": "Delete this download?",
       "bundleId": "Bundle ID",

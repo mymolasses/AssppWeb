@@ -5,7 +5,9 @@ package appstore
 import (
 	"context"
 	"errors"
+	"fmt"
 	"howett.net/plist"
+	"slices"
 	"strings"
 )
 
@@ -27,4 +29,51 @@ func AssppStorefrontCountry(client AppStore, storefront string) (string, error) 
 		return "", errors.New("unsupported Store client")
 	}
 	return implementation.countryCodeFromStoreFront(storefront)
+}
+
+func AssppAllOwnedApps(client AppStore, account Account, platform Platform) ([]App, error) {
+	implementation, ok := client.(*appstore)
+	if !ok {
+		return nil, errors.New("unsupported Store client")
+	}
+	macAddress, err := implementation.machine.MacAddress()
+	if err != nil {
+		return nil, fmt.Errorf("failed to get mac address: %w", err)
+	}
+	guid, machineID, err := machineIdentity(macAddress)
+	if err != nil {
+		return nil, err
+	}
+	bag, err := implementation.bag(guid)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get bag: %w", err)
+	}
+	if implementation.actionSignerFactory == nil {
+		return nil, errors.New("SAP action signer is not configured")
+	}
+	signer, err := implementation.actionSignerFactory(bag.SAPConfig, machineID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to initialize SAP action signer: %w", err)
+	}
+	if signer == nil {
+		return nil, errors.New("SAP action signer factory returned nil")
+	}
+	apps, fetchErr := implementation.fetchOwnedApps(account, guid, signer)
+	closeErr := signer.Close()
+	if fetchErr != nil {
+		if closeErr != nil {
+			return nil, errors.Join(fetchErr, closeErr)
+		}
+		return nil, fetchErr
+	}
+	if platform != "" {
+		apps = slices.DeleteFunc(apps, func(app App) bool {
+			return !slices.Contains(app.Platforms, platform)
+		})
+	}
+	apps = ownedAppsSortedByPurchaseDate(apps)
+	if closeErr != nil {
+		return apps, closeErr
+	}
+	return apps, nil
 }

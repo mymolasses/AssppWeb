@@ -83,10 +83,22 @@ export interface IpaSigningInfo {
 export interface DownloadOutput {
   downloadURL: string;
   artworkURL?: string;
+  bundleID?: string;
+  itemName?: string;
+  artistName?: string;
   sinfs: Sinf[];
   bundleShortVersionString: string;
   bundleVersion: string;
   iTunesMetadata?: string;
+}
+
+export interface OwnedAppItem {
+  id: number;
+  bundleID: string;
+  name: string;
+  version?: string;
+  purchaseDate?: string;
+  kind?: string;
 }
 
 export interface VersionMetadata {

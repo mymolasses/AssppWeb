@@ -48,6 +48,32 @@
     "empty": "検索して開始してください。",
     "emptyDesc": "名前 / Bundle ID でアプリ・ライセンス検索。",
     "free": "無料",
+    "modes": {
+      "label": "検索モード",
+      "catalog": "ストア検索",
+      "purchased": "購入済み / 配信終了"
+    },
+    "purchased": {
+      "filterPlaceholder": "購入済みアプリ名・Bundle ID・App ID で絞り込み...",
+      "refresh": "更新",
+      "loading": "読込中...",
+      "loadingHint": "Apple クラウドから購入済み・配信終了アプリを取得中...",
+      "loadFailed": "購入済みアプリの取得に失敗しました",
+      "count": "{{shown}} / {{total}}",
+      "needAccount": "して購入履歴（配信終了アプリを含む）を表示します。",
+      "emptyTitle": "購入済みアプリがありません",
+      "emptyDesc": "右上の「更新」をタップして購入履歴を取得してください。",
+      "noMatchTitle": "一致する購入済みアプリがありません",
+      "noMatchDesc": "別のキーワードを試すか、数字の App ID を入力して復元ページを開いてください。"
+    },
+    "delisted": {
+      "tip": "配信終了アプリをお探しですか？上の「購入済み / 配信終了」に切り替えるか、数字の App ID / App Store URL を直接入力してください。",
+      "directTitle": "App ID #{{id}} を直接復元（配信終了対応）",
+      "directDesc": "このアカウントで取得済みの場合は、詳細ページから IPA のダウンロードやバージョン履歴の確認が可能です。",
+      "directNotFoundDesc": "公開カタログに見つかりません（配信終了の可能性があります）。取得済みアカウントなら直接ダウンロード可能です。",
+      "openRecovery": "復元ページへ",
+      "productNotice": "アプリ #{{id}} は現在公開ストアに掲載されていません（配信終了の可能性）。取得済みのアカウントであれば「ダウンロード」や「バージョン履歴」を利用できます。"
+    },
     "product": {
       "title": "アプリの詳細",
       "openInAppStore": "App Store を{{region}}に切り替える",
@@ -192,6 +218,11 @@
       "compact": "簡潔",
       "detailed": "詳細"
     },
+    "toolbar": {
+      "expand": "操作・絞り込み",
+      "collapse": "閉じる",
+      "reset": "リセット"
+    },
     "searchApps": "ダウンロードするアプリを検索",
     "deleteConfirm": "このダウンロードを削除しますか？",
     "checkUpdates": "アップデートを確認",
@@ -241,6 +272,8 @@
     },
     "package": {
       "title": "パッケージの詳細",
+      "appDetail": "アプリ詳細",
+      "openSiteAppDetail": "サイト内アプリ詳細",
       "notFound": "ダウンロードが見つかりません。",
       "deleteConfirm": "このダウンロードを削除しますか？",
       "bundleId": "Bundle ID",

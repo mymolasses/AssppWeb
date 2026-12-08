@@ -50,12 +50,38 @@
   },
   "search": {
     "title": "搜索",
-    "placeholder": "搜索应用或输入 Bundle ID...",
+    "placeholder": "搜索应用、Bundle ID 或 App ID...",
     "button": "搜索",
     "searching": "搜索中...",
     "empty": "搜索应用以开始。",
-    "emptyDesc": "输入名称或 Bundle ID，查找应用与许可证。",
+    "emptyDesc": "输入名称、Bundle ID 或数字 App ID，查找应用与许可证。",
     "free": "免费",
+    "modes": {
+      "label": "搜索模式",
+      "catalog": "商店搜索",
+      "purchased": "已购 / 已下架"
+    },
+    "purchased": {
+      "filterPlaceholder": "筛选已购名称、Bundle ID 或 App ID...",
+      "refresh": "刷新已购",
+      "loading": "读取中...",
+      "loadingHint": "正在从 Apple 云端读取该账号的已购与已下架应用...",
+      "loadFailed": "读取已购应用失败",
+      "count": "{{shown}} / {{total}} 款",
+      "needAccount": "以读取 Apple ID 已购记录（含已下架应用）。",
+      "emptyTitle": "暂无已购应用记录",
+      "emptyDesc": "点击右上角「刷新已购」读取当前 Apple ID 的全部历史已购与已下架应用。",
+      "noMatchTitle": "未匹配到已购应用",
+      "noMatchDesc": "可尝试更换关键词，或直接输入数字 App ID 进入恢复页下载。"
+    },
+    "delisted": {
+      "tip": "寻找已下架应用？切换上方「已购 / 已下架」从账号购买记录查找，或直接输入数字 App ID / App Store 链接恢复下载。",
+      "directTitle": "按 App ID #{{id}} 恢复下载（支持已下架）",
+      "directDesc": "若您的 Apple ID 曾获取过此应用，可直接进入详情页下载 IPA 或查询历史版本。",
+      "directNotFoundDesc": "当前公开商店目录未找到此应用（可能已下架）。已拥有该应用的账号仍可直接下载或查看历史版本。",
+      "openRecovery": "进入恢复页",
+      "productNotice": "该应用（ID #{{id}}）当前未在公开商店目录上架（可能已下架）。若所选账号曾获取过此应用，仍可直接点击「下载」或查看「历史版本」。"
+    },
     "product": {
       "title": "应用详情",
       "openInAppStore": "AppStore切换到{{region}}地区",
@@ -202,6 +228,11 @@
       "compact": "简洁",
       "detailed": "详细"
     },
+    "toolbar": {
+      "expand": "操作与筛选",
+      "collapse": "收起筛选",
+      "reset": "重置筛选"
+    },
     "searchApps": "搜索要下载的应用",
     "deleteConfirm": "删除此下载？",
     "checkUpdates": "检查更新",
@@ -283,8 +314,8 @@
       "title": "新建下载",
       "emptyTitle": "准备新建",
       "emptyDesc": "在上方输入应用的 Bundle ID 并选择对应的账号与地区，即可查找并创建下载任务。",
-      "bundleId": "Bundle ID",
-      "placeholder": "com.example.app",
+      "bundleId": "Bundle ID / App ID",
+      "placeholder": "com.example.app 或 582007913",
       "lookup": "查找",
       "lookingUp": "查找中...",
       "notFound": "应用未找到",
@@ -302,6 +333,8 @@
     },
     "package": {
       "title": "安装包详情",
+      "appDetail": "应用详情",
+      "openSiteAppDetail": "本站应用详情",
       "notFound": "未找到下载。",
       "deleteConfirm": "删除此下载？",
       "bundleId": "Bundle ID",

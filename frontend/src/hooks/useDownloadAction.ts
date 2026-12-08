@@ -3,6 +3,7 @@ import { useAccounts } from "./useAccounts";
 import { useToastStore } from "../store/toast";
 import { useDownloadsStore } from "../store/downloads";
 import { getDownloadInfo, isDownloadAuthExpired } from "../apple/download";
+import { usesNativeStore } from "../apple/nativeStore";
 import { isPurchaseAuthExpired, purchaseApp } from "../apple/purchase";
 import { authenticate } from "../apple/authenticate";
 import { apiPost, apiGet } from "../api/client";
@@ -10,6 +11,18 @@ import { accountHash } from "../utils/account";
 import { getErrorMessage } from "../utils/error";
 import { getAccountContext } from "../utils/toast";
 import type { Account, Software } from "../types";
+
+let cachedMaxDownloadMB: { value: number; expiresAt: number } | null = null;
+
+async function fetchMaxDownloadMB(): Promise<number> {
+  if (import.meta.env.MODE !== 'test' && cachedMaxDownloadMB && Date.now() < cachedMaxDownloadMB.expiresAt) {
+    return cachedMaxDownloadMB.value;
+  }
+  const settings = await apiGet<{ maxDownloadMB: number }>("/api/settings");
+  const value = Number(settings?.maxDownloadMB) || 0;
+  cachedMaxDownloadMB = { value, expiresAt: Date.now() + 60_000 };
+  return value;
+}
 
 /**
  * Shared hook for download & purchase actions.
@@ -43,25 +56,27 @@ export function useDownloadAction() {
     const ctx = getAccountContext(account, t);
     const appName = app.name;
 
-    try {
-      const settings = await apiGet<{ maxDownloadMB: number }>("/api/settings");
-      if (settings.maxDownloadMB > 0 && app.fileSizeBytes) {
-        const sizeMB = parseInt(app.fileSizeBytes, 10) / (1024 * 1024);
-        if (sizeMB > settings.maxDownloadMB) {
-          addToast(
-            t("toast.downloadLimit.message", {
-              appName,
-              size: sizeMB.toFixed(2),
-              limit: settings.maxDownloadMB,
-            }),
-            "error",
-            t("toast.title.downloadLimit"),
-          );
-          return;
+    if (app.fileSizeBytes) {
+      try {
+        const maxDownloadMB = await fetchMaxDownloadMB();
+        if (maxDownloadMB > 0) {
+          const sizeMB = parseInt(app.fileSizeBytes, 10) / (1024 * 1024);
+          if (sizeMB > maxDownloadMB) {
+            addToast(
+              t("toast.downloadLimit.message", {
+                appName,
+                size: sizeMB.toFixed(2),
+                limit: maxDownloadMB,
+              }),
+              "error",
+              t("toast.title.downloadLimit"),
+            );
+            return;
+          }
         }
+      } catch {
+        // Backend still enforces this limit if settings cannot be fetched.
       }
-    } catch {
-      // Backend still enforces this limit if settings cannot be fetched.
     }
 
     let currentAccount = account;
@@ -77,11 +92,25 @@ export function useDownloadAction() {
     }
 
     const { output, updatedCookies } = downloadResult;
-    await updateAccount({ ...currentAccount, cookies: updatedCookies });
+    if (!usesNativeStore(currentAccount)) {
+      await updateAccount({ ...currentAccount, cookies: updatedCookies });
+    }
     const hash = await accountHash(currentAccount);
+    const resolvedSoftware: Software = {
+      ...app,
+      bundleID: app.bundleID || output.bundleID || `app.${app.id}`,
+      name:
+        (!app.name || app.name.startsWith("App #")) && output.itemName
+          ? output.itemName
+          : app.name || output.itemName || `App #${app.id}`,
+      artistName: app.artistName || output.artistName || "",
+      sellerName: app.sellerName || output.artistName || "",
+      artworkUrl: app.artworkUrl || output.artworkURL || "",
+      version: output.bundleShortVersionString,
+    };
 
     await apiPost("/api/downloads", {
-      software: { ...app, version: output.bundleShortVersionString },
+      software: resolvedSoftware,
       accountHash: hash,
       storefrontId: currentAccount.store,
       downloadURL: output.downloadURL,
@@ -93,7 +122,7 @@ export function useDownloadAction() {
     fetchTasks();
 
     addToast(
-      t("toast.msg", { appName, ...ctx }),
+      t("toast.msg", { appName: resolvedSoftware.name, ...ctx }),
       "info",
       t("toast.title.downloadStarted"),
     );
@@ -115,7 +144,9 @@ export function useDownloadAction() {
       result = await purchaseApp(currentAccount, app);
     }
 
-    await updateAccount({ ...currentAccount, cookies: result.updatedCookies });
+    if (!usesNativeStore(currentAccount)) {
+      await updateAccount({ ...currentAccount, cookies: result.updatedCookies });
+    }
 
     addToast(
       t("toast.msg", { appName, ...ctx }),

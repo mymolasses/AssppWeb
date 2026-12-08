@@ -86,11 +86,11 @@ select:not([multiple]):not([size]) {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   appearance: none !important;
-  padding-right: 2.5rem;
+  padding-right: 2.15rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.75 4.5 4.5 4.5-4.5' fill='none' stroke='%236e6e73' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 0.95rem center;
-  background-size: 0.72rem 0.48rem;
+  background-position: right 0.75rem center;
+  background-size: 0.7rem 0.46rem;
 }
 
 html.dark select:not([multiple]):not([size]) {
@@ -206,6 +206,11 @@ html.dark ::selection {
   background-color: #f2f2f5;
   color: #1d1d1f;
   outline: none;
+  &:is(select) {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
   &:focus {
     border-color: #0071e3;
     background-color: #ffffff;

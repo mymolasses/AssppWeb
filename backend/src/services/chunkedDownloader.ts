@@ -37,6 +37,7 @@ export class ChunkedDownloader {
   private aborted = false;
   private chunkBytes: number[] = [];
   private totalSize = 0;
+  private resolvedUrl: string;
   private lastProgressTime = 0;
   private lastProgressBytes = 0;
 
@@ -46,37 +47,17 @@ export class ChunkedDownloader {
     options?: { threads?: number; onProgress?: ProgressCallback },
   ) {
     this.url = url;
+    this.resolvedUrl = url;
     this.destPath = destPath;
     this.threads = options?.threads ?? DOWNLOAD_THREADS;
     this.onProgress = options?.onProgress;
   }
 
-  /** Probe the server for Range support and content length. */
+  /** Probe the server for Range support, content length, and final redirect URL in one GET. */
   private async probe(signal: AbortSignal): Promise<{
     supportsRange: boolean;
     contentLength: number;
   }> {
-    const res = await fetch(this.url, {
-      method: "HEAD",
-      signal,
-      redirect: "follow",
-    });
-    if (!res.ok) {
-      throw new Error(`HEAD failed: HTTP ${res.status}`);
-    }
-
-    const acceptRanges = res.headers.get("accept-ranges");
-    const contentLength = parseInt(
-      res.headers.get("content-length") || "0",
-      10,
-    );
-    if (acceptRanges !== "bytes" || contentLength <= 0) {
-      return { supportsRange: false, contentLength };
-    }
-
-    // Some CDNs advertise byte ranges but ignore them. Verify with an actual
-    // one-byte request before starting concurrent chunks, matching ipatool 2.6's
-    // stricter resume validation.
     const rangeResponse = await fetch(this.url, {
       method: "GET",
       signal,
@@ -84,12 +65,27 @@ export class ChunkedDownloader {
       headers: { Range: "bytes=0-0" },
     });
     try {
-      const contentRange = rangeResponse.headers.get("content-range");
-      const expectedRange = `bytes 0-0/${contentLength}`;
-      const supportsRange =
-        rangeResponse.status === 206 && contentRange === expectedRange;
-
-      return { supportsRange, contentLength };
+      if (
+        rangeResponse.url &&
+        (rangeResponse.url.startsWith("https://") ||
+          rangeResponse.url.startsWith("http://"))
+      ) {
+        this.resolvedUrl = rangeResponse.url;
+      }
+      if (rangeResponse.status === 206) {
+        const match = rangeResponse.headers
+          .get("content-range")
+          ?.match(/^bytes 0-0\/(\d+)$/);
+        const total = match ? parseInt(match[1], 10) : 0;
+        if (Number.isSafeInteger(total) && total > 0) {
+          return { supportsRange: true, contentLength: total };
+        }
+      }
+      const contentLength = parseInt(
+        rangeResponse.headers.get("content-length") || "0",
+        10,
+      );
+      return { supportsRange: false, contentLength: contentLength > 0 ? contentLength : 0 };
     } finally {
       await rangeResponse.body?.cancel();
     }
@@ -126,7 +122,7 @@ export class ChunkedDownloader {
       signal.addEventListener("abort", onAbort, { once: true });
 
       try {
-        const res = await fetch(this.url, {
+        const res = await fetch(this.resolvedUrl, {
           signal: ac.signal,
           redirect: "follow",
           headers: { Range: `bytes=${chunk.start}-${chunk.end}` },
@@ -221,7 +217,7 @@ export class ChunkedDownloader {
 
   /** Single-stream fallback download. */
   private async downloadSingleStream(signal: AbortSignal): Promise<void> {
-    const res = await fetch(this.url, { signal, redirect: "follow" });
+    const res = await fetch(this.resolvedUrl, { signal, redirect: "follow" });
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
     if (!res.body) throw new Error("No response body");
 

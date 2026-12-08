@@ -18,6 +18,10 @@ import { useUiPreferencesStore } from '../../store/uiPreferences';
 import { useSettingsStore } from '../../store/settings';
 import { lookupApp } from '../../api/search';
 import { preferredAccountEmail } from '../../utils/accountSelection';
+import {
+  createDelistedSoftwarePlaceholder,
+  isDelistedPlaceholder,
+} from '../../utils/delisted';
 import type { Software } from '../../types';
 
 export default function ProductDetail() {
@@ -41,11 +45,16 @@ export default function ProductDetail() {
   const routeState = location.state as {
     app?: Software;
     country?: string;
+    fromOwned?: boolean;
   } | null;
   const stateApp = previewEnabled ? previewProductApp : routeState?.app;
   const stateCountry = previewEnabled ? 'US' : routeState?.country;
+  const fromOwned = Boolean(!previewEnabled && routeState?.fromOwned);
   const [country] = useState(stateCountry ?? defaultCountry ?? 'US');
   const [app, setApp] = useState<Software | null>(stateApp ?? null);
+  const [isDelisted, setIsDelisted] = useState(() =>
+    Boolean(stateApp && isDelistedPlaceholder(stateApp)),
+  );
   const [loading, setLoading] = useState(!stateApp);
   const [selectedAccount, setSelectedAccount] = useState(selectedAccountEmail);
   const [loadingAction, setLoadingAction] = useState<
@@ -58,17 +67,57 @@ export default function ProductDetail() {
 
   useEffect(() => {
     if (!stateApp && appId) {
+      let cancelled = false;
       setLoading(true);
       lookupApp(appId, country)
         .then((result) => {
-          setApp(result);
+          if (cancelled) return;
+          if (result) {
+            setApp(result);
+            setIsDelisted(false);
+          } else if (/^\d+$/.test(appId) && Number(appId) > 0) {
+            setApp(createDelistedSoftwarePlaceholder(Number(appId)));
+            setIsDelisted(true);
+          } else {
+            setApp(null);
+          }
           setLoading(false);
         })
         .catch(() => {
+          if (cancelled) return;
+          if (/^\d+$/.test(appId) && Number(appId) > 0) {
+            setApp(createDelistedSoftwarePlaceholder(Number(appId)));
+            setIsDelisted(true);
+          }
           setLoading(false);
         });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [appId, stateApp, country]);
+
+  useEffect(() => {
+    if (!fromOwned || !stateApp || stateApp.id <= 0) return;
+    let cancelled = false;
+    lookupApp(String(stateApp.id), country)
+      .then((catalogApp) => {
+        if (cancelled) return;
+        if (catalogApp) {
+          setApp(catalogApp);
+          setIsDelisted(false);
+        } else {
+          setIsDelisted(true);
+          setApp((prev) => (prev ? { ...prev, price: -1 } : prev));
+        }
+      })
+      .catch(() => {
+        // Keep owned metadata when public lookup fails.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [fromOwned, stateApp, country]);
 
   useEffect(() => {
     if (productAccounts.length > 0) {
@@ -166,6 +215,12 @@ export default function ProductDetail() {
               {t('search.product.previewBadge')}
             </span>{' '}
             {t('search.product.previewDescription')}
+          </Alert>
+        )}
+
+        {isDelisted && !previewEnabled && (
+          <Alert type="warning">
+            {t('search.delisted.productNotice', { id: app.id })}
           </Alert>
         )}
 
@@ -298,7 +353,7 @@ export default function ProductDetail() {
                   {t('search.product.bundleId')}
                 </dt>
                 <dd className="mt-0.5 break-all font-mono text-[13px] text-[#1D1D1F] dark:text-[#F5F5F7]">
-                  {app.bundleID}
+                  {app.bundleID || `ID ${app.id}`}
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-3 py-2.5">
@@ -340,7 +395,9 @@ export default function ProductDetail() {
                   {t('search.product.released')}
                 </dt>
                 <dd className="font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
-                  {new Date(app.releaseDate).toLocaleDateString()}
+                  {app.releaseDate && !Number.isNaN(new Date(app.releaseDate).getTime())
+                    ? new Date(app.releaseDate).toLocaleDateString()
+                    : '—'}
                 </dd>
               </div>
             </dl>

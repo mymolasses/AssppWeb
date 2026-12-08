@@ -226,6 +226,23 @@ describe('upstream UI with local IPA protection', () => {
     ).toBeInTheDocument();
   });
 
+  it('links Store IPA packages directly to this site app detail page', () => {
+    const storeTask = {
+      ...task,
+      id: 'store-direct',
+      accountHash: 'store-account',
+      storefrontId: '143441',
+      software: { ...task.software, id: 582007913, name: 'Tesla' },
+    };
+    renderTaskDetail(storeTask);
+    expect(
+      screen.getByRole('link', { name: 'downloads.package.openSiteAppDetail' }),
+    ).toHaveAttribute('href', '/search/582007913');
+    expect(
+      screen.getByRole('link', { name: 'search.product.versionHistory' }),
+    ).toHaveAttribute('href', '/search/582007913/versions');
+  });
+
   it('keeps visibility off by default and lets the owner enable it', async () => {
     renderTaskDetail({ ...task, accountHash: 'store-owner', canManage: true });
     const toggle = screen.getByRole('switch', { name: 'downloads.visibility.title' });

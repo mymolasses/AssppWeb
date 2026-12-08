@@ -1,5 +1,7 @@
+import { withOperation } from '../store/operations';
 import { authHeaders } from '../api/client';
-import type { Account, Cookie, Software } from '../types';
+import { storeIdToCountry } from './config';
+import type { Account, Cookie, OwnedAppItem, Software } from '../types';
 
 export class NativeStoreError extends Error {
   constructor(
@@ -21,6 +23,7 @@ interface StoreResult {
   plist?: string;
   alreadyOwned?: boolean;
   versions?: string[];
+  ownedApps?: OwnedAppItem[];
   metadata?: { displayVersion: string; date: string; dateSource: 'package' };
 }
 
@@ -30,16 +33,18 @@ export function usesNativeStore(account: Account) {
 
 const accountQueues = new Map<string, Promise<unknown>>();
 const signatureCache = new Map<string, string>();
+const ownedAppsCache = new Map<string, OwnedAppItem[]>();
 const cacheEpoch = new Map<string, number>();
 export function clearNativeStoreCache(account: Account) {
   const key = account.email.toLowerCase() + ':' + account.deviceIdentifier;
   signatureCache.delete(key);
+  ownedAppsCache.delete(key);
   cacheEpoch.set(key, (cacheEpoch.get(key) ?? 0) + 1);
 }
 export function nativeStore(
   operation: string,
   account: Account,
-  app: Software,
+  app?: Software,
   versionId?: string,
 ): Promise<StoreResult> {
   const key = account.email.toLowerCase() + ':' + account.deviceIdentifier;
@@ -57,7 +62,7 @@ export function nativeStore(
 async function sendNativeStore(
   operation: string,
   account: Account,
-  app: Software,
+  app?: Software,
   versionId?: string,
 ): Promise<StoreResult> {
   const cacheKey = account.email.toLowerCase() + ':' + account.deviceIdentifier;
@@ -72,6 +77,7 @@ async function sendNativeStore(
     account.nativeState = latest.nativeState;
     account.cookies = latest.cookies;
     account.store = latest.store;
+    if (latest.storeCountry) account.storeCountry = latest.storeCountry;
     account.passwordToken = latest.passwordToken;
     account.directoryServicesIdentifier = latest.directoryServicesIdentifier;
   }
@@ -85,6 +91,7 @@ async function sendNativeStore(
         passwordToken: account.passwordToken,
         directoryServicesIdentifier: account.directoryServicesIdentifier,
         store: account.store,
+        storeCountry: account.storeCountry ?? storeIdToCountry(account.store),
         pod: account.pod,
         cookies: account.cookies,
         deviceIdentifier: account.deviceIdentifier,
@@ -127,4 +134,21 @@ async function sendNativeStore(
   if (result.error || !response.ok)
     throw new NativeStoreError(result.error || 'Store operation failed', result.errorCode);
   return result;
+}
+
+export async function listOwnedApps(
+  account: Account,
+  forceRefresh = false,
+): Promise<OwnedAppItem[]> {
+  const key = account.email.toLowerCase() + ':' + account.deviceIdentifier;
+  if (!forceRefresh) {
+    const cached = ownedAppsCache.get(key);
+    if (cached) return cached;
+  }
+  return withOperation('search', async () => {
+    const result = await nativeStore('owned-apps', account);
+    const items = Array.isArray(result.ownedApps) ? result.ownedApps : [];
+    ownedAppsCache.set(key, items);
+    return items;
+  });
 }

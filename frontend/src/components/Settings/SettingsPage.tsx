@@ -465,7 +465,7 @@ export default function SettingsPage() {
             />
           </div>
         </div>
-        <div className="mt-6 flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+        <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
           <button
             onClick={() => setExportModalOpen(false)}
             className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
@@ -500,7 +500,7 @@ export default function SettingsPage() {
             />
           </div>
         </div>
-        <div className="mt-6 flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+        <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
           <button
             onClick={() => setImportModalOpen(false)}
             className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
@@ -528,25 +528,27 @@ export default function SettingsPage() {
             new: conflictStats.new,
           })}
         </p>
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-2.5">
           <button
             onClick={() => handleResolveConflict(true)}
-            className="min-h-11 w-full min-w-0 whitespace-normal break-words rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+            className="inline-flex min-h-11 w-full min-w-0 items-center justify-center whitespace-normal break-words rounded-full bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
           >
             {t('settings.data.conflictOverwrite')}
           </button>
-          <button
-            onClick={() => handleResolveConflict(false)}
-            className="min-h-11 w-full min-w-0 whitespace-normal break-words rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            {t('settings.data.conflictSkip')}
-          </button>
-          <button
-            onClick={() => setConflictModalOpen(false)}
-            className="mt-2 min-h-11 w-full min-w-0 whitespace-normal break-words rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            {t('settings.data.cancel')}
-          </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={() => handleResolveConflict(false)}
+              className="bento-btn-primary min-w-0 whitespace-normal break-words px-3 py-2 text-xs transition-colors sm:text-sm"
+            >
+              {t('settings.data.conflictSkip')}
+            </button>
+            <button
+              onClick={() => setConflictModalOpen(false)}
+              className="bento-btn-secondary min-w-0 whitespace-normal break-words px-3 py-2 text-xs transition-colors sm:text-sm"
+            >
+              {t('settings.data.cancel')}
+            </button>
+          </div>
         </div>
       </Modal>
     </PageContainer>

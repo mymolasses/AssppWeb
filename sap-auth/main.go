@@ -58,17 +58,27 @@ type accountResponse struct {
 	Pod                         string        `json:"pod,omitempty"`
 }
 
+type ownedAppResponse struct {
+	ID           int64  `json:"id"`
+	BundleID     string `json:"bundleID"`
+	Name         string `json:"name"`
+	Version      string `json:"version,omitempty"`
+	PurchaseDate string `json:"purchaseDate,omitempty"`
+	Kind         string `json:"kind,omitempty"`
+}
+
 type response struct {
-	ID           string            `json:"id,omitempty"`
-	StoreCountry string            `json:"storeCountry,omitempty"`
-	CacheState   []byte            `json:"cacheState,omitempty"`
-	NativeState  []byte            `json:"nativeState,omitempty"`
-	Plist        string            `json:"plist,omitempty"`
-	ErrorCode    string            `json:"errorCode,omitempty"`
-	AlreadyOwned bool              `json:"alreadyOwned,omitempty"`
-	Storefront   string            `json:"storefront,omitempty"`
-	Versions     []string          `json:"versions,omitempty"`
-	Metadata     map[string]string `json:"metadata,omitempty"`
+	ID           string             `json:"id,omitempty"`
+	StoreCountry string             `json:"storeCountry,omitempty"`
+	CacheState   []byte             `json:"cacheState,omitempty"`
+	NativeState  []byte             `json:"nativeState,omitempty"`
+	Plist        string             `json:"plist,omitempty"`
+	ErrorCode    string             `json:"errorCode,omitempty"`
+	AlreadyOwned bool               `json:"alreadyOwned,omitempty"`
+	Storefront   string             `json:"storefront,omitempty"`
+	Versions     []string           `json:"versions,omitempty"`
+	OwnedApps    []ownedAppResponse `json:"ownedApps,omitempty"`
+	Metadata     map[string]string  `json:"metadata,omitempty"`
 	Prepared     bool              `json:"prepared,omitempty"`
 	KBSync       string            `json:"kbsync,omitempty"`
 	Account      *accountResponse  `json:"account,omitempty"`
@@ -147,7 +157,7 @@ func handleRequest(payload request) response {
 		}
 		return response{Prepared: true}
 	}
-	if payload.Operation != "" && payload.Operation != "download-info" && payload.Operation != "purchase" && payload.Operation != "versions" && payload.Operation != "metadata" {
+	if payload.Operation != "" && payload.Operation != "download-info" && payload.Operation != "purchase" && payload.Operation != "versions" && payload.Operation != "metadata" && payload.Operation != "owned-apps" {
 		return response{Error: "unsupported helper operation"}
 	}
 
@@ -206,7 +216,7 @@ func handleRequest(payload request) response {
 		Pod:                         account.Pod,
 	}
 	output.NativeState, _ = keychain.Get("anisette-v4")
-	output.StoreCountry, _ = appstore.AssppStorefrontCountry(store, account.StoreFront)
+	output.StoreCountry = resolveStorefrontCountry(store, account.StoreFront, "")
 	return response{Account: &output}
 }
 

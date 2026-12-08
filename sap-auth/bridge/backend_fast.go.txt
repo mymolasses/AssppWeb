@@ -2,6 +2,9 @@ package store
 
 import (
 	"bytes"
+	"context"
+	"encoding/hex"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -9,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/majd/ipatool/v2/internal/store/emulator"
 	apphttp "github.com/majd/ipatool/v2/pkg/http"
 )
 
@@ -18,16 +22,34 @@ type bagCacheEntry struct {
 	statusCode int
 	header     http.Header
 	body       []byte
+	decoded    map[string]any
 	expiresAt  time.Time
 }
 
 var (
 	bagCacheMu      sync.Mutex
 	bagCacheEntries = map[string]bagCacheEntry{}
+
+	sharedTransportOnce sync.Once
+	sharedTransportInst *http.Transport
 )
 
+// SharedStoreTransport keeps a pooled Keep-Alive transport across requests in
+// worker mode so TLS 1.3 connections to Apple Store hosts stay warm.
+func SharedStoreTransport() *http.Transport {
+	sharedTransportOnce.Do(func() {
+		t := http.DefaultTransport.(*http.Transport).Clone()
+		t.ResponseHeaderTimeout = 30 * time.Second
+		t.IdleConnTimeout = 90 * time.Second
+		t.MaxIdleConns = 32
+		t.MaxIdleConnsPerHost = 8
+		sharedTransportInst = t
+	})
+	return sharedTransportInst
+}
+
 // IsDirectBypass only permits unauthenticated, bodyless public GET/HEAD
-// catalog requests to skip the AMS emulator VM. All structured commerce
+// catalog and bag requests to skip the AMS emulator VM. All structured commerce
 // requests (including XMLPayload POSTs such as /wa/ent/download) must go
 // through upstream AMS encoding and signing.
 func IsDirectBypass(_ string, request apphttp.Request) bool {
@@ -46,7 +68,64 @@ func IsDirectBypass(_ string, request apphttp.Request) bool {
 	return host == "uclient-api.itunes.apple.com" ||
 		host == "apps.apple.com" ||
 		host == "itunes.apple.com" ||
+		host == "init.itunes.apple.com" ||
+		host == "bag.itunes.apple.com" ||
 		strings.HasSuffix(host, ".mzstatic.com")
+}
+
+// LoadCachedPurchaseBag loads and decodes Apple's public bag.xml over direct
+// Keep-Alive HTTPS instead of booting an entire ARM64 AMS guest VM just to
+// populate input.Bag before purchase requests.
+func LoadCachedPurchaseBag(ctx context.Context, b *Backend, hardware []byte) (map[string]any, error) {
+	rawURL := "https://init.itunes.apple.com/bag.xml?guid=" + strings.ToUpper(hex.EncodeToString(hardware))
+	now := time.Now()
+	bagCacheMu.Lock()
+	if entry, ok := bagCacheEntries[rawURL]; ok && now.Before(entry.expiresAt) && entry.decoded != nil {
+		decoded := entry.decoded
+		bagCacheMu.Unlock()
+		b.mu.Lock()
+		b.bag = decoded
+		b.mu.Unlock()
+		return decoded, nil
+	}
+	bagCacheMu.Unlock()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/xml")
+	req.Header.Set("User-Agent", "Configurator/2.18 (Macintosh; OS X 15.3.2; 24D81) AppleWebKit/0620.2.4.11.6")
+
+	resp, err := CachedBagFetch(req, func() (*http.Response, error) {
+		return b.requestTransport(emulator.Request{Operation: "bag-direct", Timeout: 15 * time.Second})(req)
+	})
+	if err != nil {
+		return nil, err
+	}
+	data, readErr := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if readErr != nil {
+		return nil, readErr
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("unexpected purchase bag status %d", resp.StatusCode)
+	}
+	var values map[string]any
+	if err := apphttp.DecodePropertyList(data, &values); err != nil {
+		return nil, err
+	}
+	b.mu.Lock()
+	b.bag = values
+	b.mu.Unlock()
+
+	bagCacheMu.Lock()
+	if entry, ok := bagCacheEntries[rawURL]; ok {
+		entry.decoded = values
+		bagCacheEntries[rawURL] = entry
+	}
+	bagCacheMu.Unlock()
+	return values, nil
 }
 
 func CachedBagFetch(req *http.Request, do func() (*http.Response, error)) (*http.Response, error) {
@@ -97,6 +176,9 @@ func CachedBagFetch(req *http.Request, do func() (*http.Response, error)) (*http
 	}
 	_ = resp.Body.Close()
 
+	var decoded map[string]any
+	_ = apphttp.DecodePropertyList(body, &decoded)
+
 	bagCacheMu.Lock()
 	if len(bagCacheEntries) > 64 {
 		clear(bagCacheEntries)
@@ -105,6 +187,7 @@ func CachedBagFetch(req *http.Request, do func() (*http.Response, error)) (*http
 		statusCode: resp.StatusCode,
 		header:     resp.Header.Clone(),
 		body:       body,
+		decoded:    decoded,
 		expiresAt:  now.Add(10 * time.Minute),
 	}
 	bagCacheMu.Unlock()

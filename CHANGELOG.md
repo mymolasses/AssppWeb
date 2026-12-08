@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.12 — 2026-12-08
+
+- Refine mobile button and toolbar layouts across the app: align the three action buttons (`Re-authenticate` / `Back` / `Delete Account`) on a single row in Account Detail with a dedicated confirmation bar, place the Search button inline to the right of the search input, merge Region and Device selectors onto one row on Search and Add Download, align Device ID randomize and Sign-in/Cancel rows on Add Account, and pair Export/Import modal actions side-by-side.
+- Add Purchased & Delisted App discovery and recovery: browse and filter an Apple ID's full Cloud Purchase history (including delisted apps) via native `owned-apps` DAAP lookup on Search, and support direct numeric App ID / App Store URL redownload recovery across Search, Product Detail, and Add Download with automatic metadata backfill from Apple's signed download payload.
+- Default-collapse the Downloads action row (`Check Updates` / `New Download` / `Upload IPA`) and `Source / Account / Region / Sort` filter card behind a compact header toggle pill, and add direct one-tap links from downloaded Store IPA items and Package Detail straight to this site's App Detail (`/search/:appId`) and Version History pages.
+- Reduce Login, Get License (`purchase`), and Download latency: expand the race-free idle warm `AppleMediaServices` VM pool to 2 slots (`OpenForWorker` in both `StoreAMDHeaders` and `backend.execute`), replace the VM-backed `purchase` bag fetch with cached direct Keep-Alive HTTPS (`LoadCachedPurchaseBag`), share Keep-Alive TLS connections and memoize storefront country lookups in `asspp-sap-auth`, decouple `prepare-ipa` from the single worker queue, collapse `ChunkedDownloader` `HEAD` + `Range` into a single `bytes=0-0` probe reusing the resolved CDN URL across parallel chunks, overlap artwork fetching with IPA download, and cache `/api/settings` download limits on the frontend.
+
 ## 1.3.11 — 2026-12-06
 
 - Support optional `QUICK_LINKS` server environment configuration exposed via `/api/settings`, rendering a Bento quick-jump portal section on the Home page for external services (such as Cloudflare Tunnel endpoints) without hardcoding personal domains in source control.

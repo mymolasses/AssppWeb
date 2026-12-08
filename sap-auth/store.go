@@ -4,11 +4,49 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/majd/ipatool/v2/pkg/appstore"
 )
+
+var storefrontCountryMemo sync.Map
+
+func storefrontNumericPrefix(storeFront string) string {
+	trimmed := strings.TrimSpace(storeFront)
+	end := 0
+	for end < len(trimmed) && trimmed[end] >= '0' && trimmed[end] <= '9' {
+		end++
+	}
+	if end == 0 {
+		return ""
+	}
+	return trimmed[:end]
+}
+
+func resolveStorefrontCountry(client appstore.AppStore, storeFront, existingCountry string) string {
+	prefix := storefrontNumericPrefix(storeFront)
+	if prefix != "" {
+		if cached, ok := storefrontCountryMemo.Load(prefix); ok {
+			if code, ok := cached.(string); ok && code != "" {
+				return code
+			}
+		}
+	}
+	if trimmed := strings.ToUpper(strings.TrimSpace(existingCountry)); len(trimmed) == 2 {
+		if prefix != "" {
+			storefrontCountryMemo.Store(prefix, trimmed)
+		}
+		return trimmed
+	}
+	code, err := appstore.AssppStorefrontCountry(client, storeFront)
+	if err == nil && code != "" && prefix != "" {
+		storefrontCountryMemo.Store(prefix, code)
+	}
+	return code
+}
 
 // Per-request state is returned to its browser owner, never saved on the server.
 type volatileKeychain struct{ values map[string][]byte }
@@ -63,6 +101,35 @@ func storeOperation(client appstore.AppStore, payload request, keychain *volatil
 		if err == nil {
 			result.Metadata = map[string]string{"displayVersion": metadata.DisplayVersion, "date": metadata.ReleaseDate.UTC().Format(time.RFC3339), "dateSource": "package"}
 		}
+	case "owned-apps":
+		var apps []appstore.App
+		filterPlatform := appstore.Platform("")
+		if payload.Platform == appstore.PlatformMacOS {
+			filterPlatform = appstore.PlatformMacOS
+		}
+		apps, err = appstore.AssppAllOwnedApps(client, account, filterPlatform)
+		if err == nil {
+			items := make([]ownedAppResponse, 0, len(apps))
+			for _, item := range apps {
+				if item.ID <= 0 {
+					continue
+				}
+				entry := ownedAppResponse{
+					ID:       item.ID,
+					BundleID: item.BundleID,
+					Name:     item.Name,
+					Version:  item.Version,
+				}
+				if !item.PurchaseDate.IsZero() {
+					entry.PurchaseDate = item.PurchaseDate.UTC().Format(time.RFC3339)
+				}
+				if slices.Contains(item.Platforms, appstore.PlatformMacOS) && !slices.Contains(item.Platforms, appstore.PlatformIPhone) && !slices.Contains(item.Platforms, appstore.PlatformIPad) {
+					entry.Kind = "mac-software"
+				}
+				items = append(items, entry)
+			}
+			result.OwnedApps = items
+		}
 	default:
 		return response{Error: "Unsupported Store operation"}
 	}
@@ -82,7 +149,11 @@ func storeOperation(client appstore.AppStore, payload request, keychain *volatil
 		var corrected appstore.Account
 		if json.Unmarshal(saved, &corrected) == nil && strings.TrimSpace(corrected.StoreFront) != "" {
 			result.Storefront = corrected.StoreFront
-			result.StoreCountry, _ = appstore.AssppStorefrontCountry(client, corrected.StoreFront)
+			existingCountry := ""
+			if corrected.StoreFront == account.StoreFront {
+				existingCountry = input.StoreCountry
+			}
+			result.StoreCountry = resolveStorefrontCountry(client, corrected.StoreFront, existingCountry)
 		}
 	}
 	return result

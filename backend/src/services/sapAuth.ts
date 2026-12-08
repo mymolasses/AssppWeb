@@ -63,8 +63,70 @@ export function runSAPKBSync(input: SAPKBSyncRequest): Promise<SAPKBSyncResult> 
 }
 
 export async function prepareIpaForOTA(packagePath: string): Promise<void> {
-  const result = await runSAPHelper({ operation: 'prepare-ipa', packagePath });
+  const result = await runStandaloneSAPHelper({ operation: 'prepare-ipa', packagePath });
   if (!result.prepared || result.error) throw new Error('IPA streaming preparation failed');
+}
+
+function runStandaloneSAPHelper(input: Record<string, unknown>): Promise<SAPHelperResponse> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(config.sapAuthHelperPath, [], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        XDG_CACHE_HOME: process.env.XDG_CACHE_HOME || `${config.dataDir}/cache`,
+      },
+    });
+    let stdout = '';
+    let settled = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      fn();
+    };
+    const timeout = setTimeout(() => {
+      try {
+        child.kill('SIGKILL');
+      } catch {
+        // ignore
+      }
+      finish(() => reject(new Error('SAP authentication helper timed out')));
+    }, config.sapAuthTimeoutMs);
+
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk: string) => {
+      stdout += chunk;
+      if (Buffer.byteLength(stdout) > MAX_HELPER_OUTPUT_BYTES) {
+        try {
+          child.kill('SIGKILL');
+        } catch {
+          // ignore
+        }
+        finish(() => reject(new Error('SAP authentication response is too large')));
+      }
+    });
+    child.stderr.on('data', () => {});
+    child.on('error', (err) => finish(() => reject(err)));
+    child.on('close', (code) => {
+      finish(() => {
+        const line = stdout.trim();
+        if (!line) {
+          reject(new Error(code === 0 ? 'SAP authentication helper returned no response' : 'Apple helper failed; retry the request'));
+          return;
+        }
+        try {
+          resolve(JSON.parse(line) as SAPHelperResponse);
+        } catch {
+          reject(new Error('SAP authentication helper returned invalid JSON'));
+        }
+      });
+    });
+    try {
+      child.stdin.end(`${JSON.stringify(input)}\n`);
+    } catch (err) {
+      finish(() => reject(err instanceof Error ? err : new Error(String(err))));
+    }
+  });
 }
 
 type SAPHelperResponse = SAPAuthResult &

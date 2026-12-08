@@ -121,8 +121,9 @@ router.post('/apple/authenticate', async (req: Request, res: Response) => {
 router.post('/apple/store', async (req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
   const { operation, account, app, versionId, cacheState } = req.body ?? {};
+  const requiresApp = operation !== 'owned-apps';
   if (
-    !['download-info', 'purchase', 'versions', 'metadata'].includes(operation) ||
+    !['download-info', 'purchase', 'versions', 'metadata', 'owned-apps'].includes(operation) ||
     !account ||
     !/^[a-f0-9]{12}$/i.test(account.deviceIdentifier ?? '') ||
     typeof account.passwordToken !== 'string' ||
@@ -131,10 +132,11 @@ router.post('/apple/store', async (req: Request, res: Response) => {
     !/^[1-9]\d{0,19}$/.test(account.directoryServicesIdentifier) ||
     typeof account.email !== 'string' ||
     typeof account.store !== 'string' ||
-    !app ||
-    !Number.isSafeInteger(app.id) ||
-    app.id <= 0 ||
-    typeof app.bundleID !== 'string' ||
+    (requiresApp &&
+      (!app ||
+        !Number.isSafeInteger(app.id) ||
+        app.id <= 0 ||
+        typeof app.bundleID !== 'string')) ||
     (versionId !== undefined && (typeof versionId !== 'string' || !/^[1-9]\d{0,19}$/.test(versionId))) ||
     (account.nativeState !== undefined &&
       (typeof account.nativeState !== 'string' || account.nativeState.length > 1024 * 1024)) ||
@@ -153,24 +155,29 @@ router.post('/apple/store', async (req: Request, res: Response) => {
         operation,
         versionId,
         cacheState,
-        platform: app.kind === 'mac-software' ? 'macos' : 'iphone',
+        platform: app?.kind === 'mac-software' ? 'macos' : 'iphone',
         deviceId: account.deviceIdentifier.toLowerCase(),
         existingCookies: sanitizeCookies(account.cookies),
         account: {
           email: account.email,
           store: account.store,
+          storeCountry: typeof account.storeCountry === 'string' ? account.storeCountry : undefined,
           pod: account.pod,
           passwordToken: account.passwordToken,
           directoryServicesIdentifier: account.directoryServicesIdentifier,
           nativeState: account.nativeState,
         },
-        app: {
-          trackId: app.id,
-          bundleId: app.bundleID,
-          trackName: app.name,
-          version: app.version,
-          price: Number.isFinite(app.price) ? app.price : 0,
-        },
+        ...(requiresApp && app
+          ? {
+              app: {
+                trackId: app.id,
+                bundleId: app.bundleID,
+                trackName: app.name,
+                version: app.version,
+                price: Number.isFinite(app.price) ? app.price : 0,
+              },
+            }
+          : {}),
       },
       controller.signal,
     );

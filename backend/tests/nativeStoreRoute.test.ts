@@ -39,6 +39,21 @@ describe('native Store request boundary', () => {
     expect(mocks.run.mock.calls[0][0].app).toMatchObject({ trackId: 123, bundleId: 'fixture.app' });
     expect(response.body.nativeState).toBe('bmV3');
   });
+  it('allows owned-apps without an app payload and forwards ownedApps', async () => {
+    mocks.run.mockResolvedValue({
+      ownedApps: [
+        { id: 582007913, bundleID: 'com.teslamotors.TeslaApp', name: 'Tesla', version: '4.41.0' },
+      ],
+      nativeState: 'bmV3',
+    });
+    const response = await request(app)
+      .post('/api/apple/store')
+      .send({ operation: 'owned-apps', account: payload.account });
+    expect(response.status).toBe(200);
+    expect(mocks.run.mock.calls[0][0].operation).toBe('owned-apps');
+    expect(mocks.run.mock.calls[0][0].app).toBeUndefined();
+    expect(response.body.ownedApps).toHaveLength(1);
+  });
   it.each(['prepare-ipa', 'shell', 'file'])('rejects an unexposed operation %s', async (operation) => {
     const response = await request(app)
       .post('/api/apple/store')

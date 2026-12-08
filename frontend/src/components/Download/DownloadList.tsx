@@ -49,6 +49,7 @@ export default function DownloadList() {
   const [regionFilter, setRegionFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [sortMode, setSortMode] = useState<SortMode>('newest');
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [localIpaUnlocked, setLocalIpaUnlocked] = useState(
     isLocalIpaUnlocked,
   );
@@ -126,14 +127,23 @@ export default function DownloadList() {
     accountFilter !== 'all' ||
     regionFilter !== 'all' ||
     sourceFilter !== 'all';
+  const hasToolbarActivity =
+    hasActiveFilters || sortMode !== 'newest' || checkingAll;
+
+  function taskCountryCode(task: DownloadTask): string | undefined {
+    if (task.accountHash === LOCAL_UPLOAD_ACCOUNT_HASH) return undefined;
+    if (isPreviewDownloadTask(task)) return 'US';
+    const email = hashToEmail[task.accountHash];
+    return task.storefrontId
+      ? packageCountry(task)
+      : accountStoreCountry(accountByEmail.get(email));
+  }
 
   function taskRegionLabel(task: DownloadTask): string {
     if (task.accountHash === LOCAL_UPLOAD_ACCOUNT_HASH) {
       return t('downloads.upload.localSource');
     }
-    if (isPreviewDownloadTask(task)) return t('countries.US');
-    const email = hashToEmail[task.accountHash];
-    const country = task.storefrontId ? packageCountry(task) : accountStoreCountry(accountByEmail.get(email));
+    const country = taskCountryCode(task);
     return country ? t(`countries.${country}`) : t('downloads.region.unknown');
   }
 
@@ -265,69 +275,13 @@ export default function DownloadList() {
 
   return (
     <PageContainer>
-      <div className="mb-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="min-w-0 text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.028em] text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-[1.75rem]">
+      <div className="mb-4 flex min-w-0 items-center justify-between gap-2 sm:mb-5">
+        <h1 className="min-w-0 truncate text-[1.5rem] font-semibold leading-[1.2] tracking-[-0.028em] text-[#1D1D1F] sm:text-[1.75rem] dark:text-[#F5F5F7]">
           {t('downloads.title')}
         </h1>
-        <div className="grid min-w-0 grid-cols-3 gap-2 sm:flex sm:shrink-0">
-          <button
-            onClick={handleCheckAllUpdates}
-            disabled={checkingAll}
-            className={`${headerActionClass} border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-[#EBEBEF] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-[#2C2C2E]`}
-          >
-            <span className="truncate">
-              {checkingAll
-                ? t('downloads.checkingUpdates')
-                : t('downloads.checkUpdates')}
-            </span>
-          </button>
-          <Link
-            to="/downloads/add"
-            className={`${headerActionClass} border border-[#0071E3]/20 bg-[#0071E3]/[0.08] text-[#0062C7] hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF] dark:hover:bg-[#2997FF]/[0.2]`}
-          >
-            <span className="truncate">{t('downloads.new')}</span>
-          </Link>
-          <Link
-            to="/downloads/upload"
-            className={`${headerActionClass} bg-[#0071E3] text-white hover:shadow-[0_0_0_3px_rgb(0_119_237_/_0.25)]`}
-          >
-            <span className="truncate">
-              {t('downloads.upload.button')}
-            </span>
-          </Link>
-        </div>
-      </div>
-
-      <div className="bento-card mb-6 space-y-4 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <div
-            role="group"
-            aria-label={t('downloads.filters.source')}
-            className="inline-grid grid-cols-3 rounded-full bg-[#F2F2F5] p-1 dark:bg-[#242428]"
-          >
-            {([
-              { value: 'all', label: t('downloads.filters.allSources') },
-              { value: 'store', label: t('downloads.filters.store') },
-              { value: 'local', label: t('downloads.filters.local') },
-            ] as const).map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => setSourceFilter(item.value)}
-                aria-pressed={sourceFilter === item.value}
-                className={`min-h-9 rounded-full px-4 text-xs font-medium transition-colors ${
-                  sourceFilter === item.value
-                    ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <div
-            className="inline-grid grid-cols-2 rounded-full bg-[#F2F2F5] p-1 dark:bg-[#242428]"
+            className="inline-grid grid-cols-2 rounded-full bg-[#E8E8ED]/90 p-1 dark:bg-[#242428]"
             role="group"
             aria-label={t('downloads.view.label')}
           >
@@ -337,7 +291,7 @@ export default function DownloadList() {
                 type="button"
                 onClick={() => setViewMode(mode)}
                 aria-pressed={viewMode === mode}
-                className={`min-h-9 rounded-full px-4 text-xs font-medium transition-colors ${
+                className={`min-h-8 rounded-full px-3 text-xs font-medium transition-colors sm:min-h-9 sm:px-3.5 ${
                   viewMode === mode
                     ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-[#18181B] dark:text-[#F5F5F7]'
                     : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
@@ -347,45 +301,165 @@ export default function DownloadList() {
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setToolsOpen((prev) => !prev)}
+            aria-expanded={toolsOpen}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors sm:px-4 ${
+              toolsOpen || hasToolbarActivity
+                ? 'border-[#0071E3]/25 bg-[#0071E3]/[0.09] text-[#0062C7] dark:border-[#2997FF]/30 dark:bg-[#2997FF]/[0.15] dark:text-[#2997FF]'
+                : 'border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-[#EBEBEF] dark:border-white/[0.1] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-[#2C2C2E]'
+            }`}
+          >
+            <svg
+              aria-hidden="true"
+              className="h-3.5 w-3.5 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"
+              />
+            </svg>
+            <span>
+              {toolsOpen
+                ? t('downloads.toolbar.collapse')
+                : t('downloads.toolbar.expand')}
+            </span>
+            {hasToolbarActivity && !toolsOpen && (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#0071E3] dark:bg-[#2997FF]"
+              />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={
+          toolsOpen
+            ? 'mb-5 space-y-3'
+            : 'pointer-events-none m-0 max-h-0 overflow-hidden border-0 p-0 opacity-0'
+        }
+      >
+        <div className="grid min-w-0 grid-cols-3 gap-2">
+          <button
+            onClick={handleCheckAllUpdates}
+            disabled={checkingAll}
+            className={`${headerActionClass} px-2.5 text-xs sm:px-4 sm:text-sm border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-[#EBEBEF] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-[#2C2C2E]`}
+          >
+            <span className="truncate">
+              {checkingAll
+                ? t('downloads.checkingUpdates')
+                : t('downloads.checkUpdates')}
+            </span>
+          </button>
+          <Link
+            to="/downloads/add"
+            className={`${headerActionClass} px-2.5 text-xs sm:px-4 sm:text-sm border border-[#0071E3]/20 bg-[#0071E3]/[0.08] text-[#0062C7] hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF] dark:hover:bg-[#2997FF]/[0.2]`}
+          >
+            <span className="truncate">{t('downloads.new')}</span>
+          </Link>
+          <Link
+            to="/downloads/upload"
+            className={`${headerActionClass} px-2.5 text-xs sm:px-4 sm:text-sm bg-[#0071E3] text-white hover:shadow-[0_0_0_3px_rgb(0_119_237_/_0.25)]`}
+          >
+            <span className="truncate">{t('downloads.upload.button')}</span>
+          </Link>
         </div>
 
-        <div className="grid min-w-0 grid-cols-1 gap-3 border-t border-black/[0.05] pt-4 dark:border-white/[0.07] sm:grid-cols-3">
-          <FilterSelect
-            label={t('downloads.filters.account')}
-            value={accountFilter}
-            onChange={setAccountFilter}
-          >
-            <option value="all">{t('downloads.filters.allAccounts')}</option>
-            {accounts.map((account) => (
-              <option key={account.email} value={account.email}>
-                {account.email}
-              </option>
-            ))}
-          </FilterSelect>
+        <div className="bento-card space-y-3.5 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div
+              role="group"
+              aria-label={t('downloads.filters.source')}
+              className="grid w-full grid-cols-3 rounded-full bg-[#F2F2F5] p-1 sm:inline-grid sm:w-auto dark:bg-[#242428]"
+            >
+              {([
+                { value: 'all', label: t('downloads.filters.allSources') },
+                { value: 'store', label: t('downloads.filters.store') },
+                { value: 'local', label: t('downloads.filters.local') },
+              ] as const).map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setSourceFilter(item.value)}
+                  aria-pressed={sourceFilter === item.value}
+                  className={`min-h-8 rounded-full px-3 text-xs font-medium transition-colors sm:min-h-9 sm:px-4 ${
+                    sourceFilter === item.value
+                      ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-[#F5F5F7] dark:text-[#1D1D1F]'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#A1A1A6] dark:hover:text-[#F5F5F7]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
 
-          <FilterSelect
-            label={t('downloads.filters.region')}
-            value={regionFilter}
-            onChange={setRegionFilter}
-          >
-            <option value="all">{t('downloads.filters.allRegions')}</option>
-            <option value="unknown">{t('downloads.region.unknown')}</option>
-            {regions.map((country) => (
-              <option key={country} value={country}>
-                {t(`countries.${country}`)}
-              </option>
-            ))}
-          </FilterSelect>
+            {(hasActiveFilters || sortMode !== 'newest') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountFilter('all');
+                  setRegionFilter('all');
+                  setSourceFilter('all');
+                  setSortMode('newest');
+                }}
+                className="px-2 py-1 text-xs font-medium text-[#0062C7] transition-colors hover:underline dark:text-[#2997FF]"
+              >
+                {t('downloads.toolbar.reset')}
+              </button>
+            )}
+          </div>
 
-          <FilterSelect
-            label={t('downloads.sort.label')}
-            value={sortMode}
-            onChange={(value) => setSortMode(value as SortMode)}
-          >
-            <option value="newest">{t('downloads.sort.newest')}</option>
-            <option value="nameAsc">{t('downloads.sort.nameAsc')}</option>
-            <option value="nameDesc">{t('downloads.sort.nameDesc')}</option>
-          </FilterSelect>
+          <div className="grid min-w-0 grid-cols-2 gap-2.5 border-t border-black/[0.05] pt-3.5 sm:grid-cols-3 sm:gap-3 dark:border-white/[0.07]">
+            <div className="col-span-2 min-w-0 sm:col-span-1">
+              <FilterSelect
+                label={t('downloads.filters.account')}
+                value={accountFilter}
+                onChange={setAccountFilter}
+              >
+                <option value="all">
+                  {t('downloads.filters.allAccounts')}
+                </option>
+                {accounts.map((account) => (
+                  <option key={account.email} value={account.email}>
+                    {account.email}
+                  </option>
+                ))}
+              </FilterSelect>
+            </div>
+
+            <FilterSelect
+              label={t('downloads.filters.region')}
+              value={regionFilter}
+              onChange={setRegionFilter}
+            >
+              <option value="all">{t('downloads.filters.allRegions')}</option>
+              <option value="unknown">{t('downloads.region.unknown')}</option>
+              {regions.map((country) => (
+                <option key={country} value={country}>
+                  {t(`countries.${country}`)}
+                </option>
+              ))}
+            </FilterSelect>
+
+            <FilterSelect
+              label={t('downloads.sort.label')}
+              value={sortMode}
+              onChange={(value) => setSortMode(value as SortMode)}
+            >
+              <option value="newest">{t('downloads.sort.newest')}</option>
+              <option value="nameAsc">{t('downloads.sort.nameAsc')}</option>
+              <option value="nameDesc">{t('downloads.sort.nameDesc')}</option>
+            </FilterSelect>
+          </div>
         </div>
       </div>
 
@@ -520,6 +594,7 @@ export default function DownloadList() {
               preview={previewEnabled}
               compact={viewMode === 'compact'}
               regionLabel={taskRegionLabel(task)}
+              countryCode={taskCountryCode(task)}
               onPause={handlePause}
               onResume={handleResume}
               onDelete={handleDelete}
@@ -584,14 +659,14 @@ function FilterSelect({
   children: ReactNode;
 }) {
   return (
-    <label className="min-w-0">
-      <span className="mb-1.5 block truncate text-xs font-medium text-gray-600 dark:text-gray-400">
+    <label className="block min-w-0">
+      <span className="mb-1 block truncate text-xs font-medium text-gray-600 dark:text-gray-400">
         {label}
       </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="bento-field w-full min-w-0 truncate rounded-full px-4 text-sm transition-colors"
+        className="bento-field min-h-10 w-full min-w-0 truncate rounded-full pl-3.5 text-xs transition-colors sm:min-h-11 sm:text-sm"
       >
         {children}
       </select>

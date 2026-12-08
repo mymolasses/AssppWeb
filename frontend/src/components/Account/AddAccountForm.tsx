@@ -124,7 +124,7 @@ export default function AddAccountForm() {
               >
                 {t('accounts.addForm.deviceId')}
               </label>
-              <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2">
                 <input
                   id="deviceId"
                   type="text"
@@ -138,7 +138,7 @@ export default function AddAccountForm() {
                   type="button"
                   onClick={() => setDeviceId(generateDeviceId())}
                   disabled={loading || needsCode}
-                  className="bento-btn-secondary w-full shrink-0 whitespace-normal px-4 py-2 text-sm transition-colors sm:w-auto sm:whitespace-nowrap"
+                  className="bento-btn-secondary shrink-0 whitespace-nowrap px-4 py-2.5 text-xs transition-colors sm:text-sm"
                 >
                   {t('accounts.addForm.randomize')}
                 </button>
@@ -175,24 +175,26 @@ export default function AddAccountForm() {
             )}
           </section>
 
-          <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <button
               type="submit"
               disabled={loading || (needsCode && !/^\d{6}$/.test(code))}
-              className="bento-btn-primary gap-2 px-6 py-2.5 text-[15px] transition-colors disabled:cursor-not-allowed"
+              className="bento-btn-primary min-w-0 gap-2 px-5 py-2.5 text-sm transition-colors disabled:cursor-not-allowed sm:px-6 sm:text-[15px]"
             >
               {loading && <Spinner />}
-              {needsCode
-                ? t('accounts.addForm.verify')
-                : t('accounts.addForm.signIn')}
+              <span className="truncate">
+                {needsCode
+                  ? t('accounts.addForm.verify')
+                  : t('accounts.addForm.signIn')}
+              </span>
             </button>
             <button
               type="button"
               onClick={() => navigate('/accounts')}
               disabled={loading}
-              className="bento-btn-secondary px-5 py-2.5 text-[15px] transition-colors"
+              className="bento-btn-secondary min-w-0 px-5 py-2.5 text-sm transition-colors sm:text-[15px]"
             >
-              {t('accounts.addForm.cancel')}
+              <span className="truncate">{t('accounts.addForm.cancel')}</span>
             </button>
           </div>
         </form>

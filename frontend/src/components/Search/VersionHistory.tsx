@@ -147,7 +147,7 @@ export default function VersionHistory() {
                 {app.name}
               </h2>
               <p className="mt-0.5 font-mono text-xs text-[#6E6E73] [overflow-wrap:anywhere] dark:text-[#A1A1A6]">
-                {app.bundleID}
+                {app.bundleID || `ID ${app.id}`}
               </p>
             </div>
           </section>

@@ -124,11 +124,28 @@ async function getDownloadInfoInternal(
   delete metadataDict['passwordToken'];
   const iTunesMetadata = base64FromString(buildPlist(metadataDict));
 
+  const rawItemName = metadata.itemName ?? metadata.playlistName;
+  const resolvedBundleID =
+    typeof metadata.softwareVersionBundleId === 'string' && metadata.softwareVersionBundleId.trim()
+      ? metadata.softwareVersionBundleId.trim()
+      : undefined;
+  const resolvedItemName =
+    typeof rawItemName === 'string' && rawItemName.trim()
+      ? rawItemName.trim()
+      : undefined;
+  const resolvedArtistName =
+    typeof metadata.artistName === 'string' && metadata.artistName.trim()
+      ? metadata.artistName.trim()
+      : undefined;
+
   return {
     output: {
       downloadURL: url,
       artworkURL:
         typeof item.artworkURL === 'string' ? item.artworkURL : undefined,
+      bundleID: resolvedBundleID,
+      itemName: resolvedItemName,
+      artistName: resolvedArtistName,
       sinfs,
       bundleShortVersionString: version,
       bundleVersion,
