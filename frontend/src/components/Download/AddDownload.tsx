@@ -336,11 +336,13 @@ export default function AddDownload() {
                   type="button"
                   onClick={handleGetLicense}
                   disabled={isLoading || !account}
-                  className="inline-flex min-h-10 w-full min-w-0 items-center justify-center rounded-full border border-[#0071E3]/20 bg-[#0071E3]/[0.08] px-2.5 py-2 text-center text-xs font-medium leading-tight text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]"
+                  className="inline-flex min-h-10 w-full min-w-0 items-center justify-center whitespace-nowrap rounded-full border border-[#0071E3]/20 bg-[#0071E3]/[0.08] px-1.5 py-2 text-center text-xs font-medium leading-tight text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] disabled:cursor-not-allowed disabled:opacity-50 sm:px-2.5 dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF]"
                 >
-                  {loadingAction === 'license'
-                    ? t('downloads.add.processing')
-                    : t('downloads.add.getLicense')}
+                  <span className="truncate">
+                    {loadingAction === 'license'
+                      ? t('downloads.add.processing')
+                      : t('downloads.add.getLicense')}
+                  </span>
                 </button>
               )}
               {app.kind !== 'mac-software' && (

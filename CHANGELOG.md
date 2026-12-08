@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.13 — 2026-12-08
+
+- Keep the three action pills (`Get License` / `Download` / `Version History`) strictly single-line without character wrapping on narrow mobile viewports in Product Detail and Add Download, and suppress `select::picker-icon` in Customizable Select engines.
+
 ## 1.3.12 — 2026-12-08
 
 - Refine mobile button and toolbar layouts across the app: align the three action buttons (`Re-authenticate` / `Back` / `Delete Account`) on a single row in Account Detail with a dedicated confirmation bar, place the Search button inline to the right of the search input, merge Region and Device selectors onto one row on Search and Add Download, align Device ID randomize and Sign-in/Cancel rows on Add Account, and pair Export/Import modal actions side-by-side.
