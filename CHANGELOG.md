@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.3.14 — 2026-12-14
+
+本版本重点修复 iOS / iPadOS 浏览器（Safari 及添加到主屏幕的独立 PWA）中选择账号加密备份文件后没有任何反应、不弹出密码输入框的问题，并增强加密备份跨端导入的兼容性与交互体验。
+
+### 修复内容
+
+- **修复 iOS Safari / PWA 选择备份文件后静默失败**：将 `input.value = ''` 重置操作推迟到 `FileReader` 异步读取彻底完成（`finally`）之后再执行，避免 iOS WebKit 在读取完成前提前释放系统文件选择器返回的临时安全作用域文件引用而触发 `NotReadableError`。
+- **修复隐藏文件输入框与复杂扩展名过滤导致的回调丢失**：将「导入账号」按钮改为 `<label>` 包裹的透明全覆盖直触 `<input type="file">`（保持 Apple Light Bento 2.0 胶囊按钮视觉样式），移除 `display: none` 合成 `.click()` 触发方式及限制性的混合 `accept` 属性，兼容 iOS 文件 App 对 `.enc` 加密备份的动态 UTI 与原生 Asspp 类型声明。
+- **补充文件读取异常反馈与弹窗内重选能力**：选中文件后立即打开导入密码弹窗并展示当前文件名，支持在弹窗内直接重新选择备份文件；当文件为空或读取失败时，在弹窗内与 Toast 中给出明确错误提示，不再静默无响应。
+- **支持键盘回车提交与大小写不敏感账号去重**：导入与导出密码弹窗均改用 `<form>` 提交，支持 iOS 软键盘「前往 / 回车」直接确认；导入冲突检测与覆盖按邮箱大小写不敏感匹配，避免因大小写差异在 IndexedDB 中产生重复账号记录。
+
+### 兼容性与多语言
+
+- **加密备份格式兼容**：解密前自动剔除 UTF-8 BOM（`\uFEFF`）与首尾空白/换行符，继续完整兼容当前 `asspp.accounts` v1 备份信封格式（含客户端 Asspp 与 AssppWeb 互导、`authMethod` 与 `nativeState` 状态）以及旧版原始账号数组格式，同时兼容 `cookies` / `cookie` 字段。
+- **样式与多语言补齐**：排除全局输入框 `min-height` 规则对 `input[type="file"]` 的干扰，并在简体中文、繁体中文、英语、日语、韩语、俄语 6 个语言包中补齐备份文件选择、读取中、读取失败与导出失败提示词条。
+- **既有能力保留**：已购/下架应用发现与恢复、Apple Light Bento 2.0 界面、预热 VM 池与低延迟 Store 链路、`QUICK_LINKS` 首页入口、共享软件包、收藏免清理、14 天保留期、商店地区记录及本地 IPA 密码保护均保持不变。
+
+### 上游同步状态
+
+- 本次为针对前端账号导入交互与跨端兼容性的修复版本，上游 `Lakr233/AssppWeb`（`485be0b`）与 `ipatool`（`3b02b4c`）无新增变更。
+
+### 验证与已知限制
+
+- 新增 `SettingsAccountImport.test.tsx` 回归测试，覆盖直触文件控件渲染、iOS `FileReader` 异步读取完成前不清空 `input.value` 时序、文件读取失败提示、含 BOM/换行的加密备份表单提交导入以及大小写冲突覆盖逻辑。
+- 前端单元测试套件、后端单元测试套件、TypeScript 类型检查、Vite 生产构建以及 Go helper 校验均通过（发布流水线仅构建 `linux/amd64` 镜像并在通过全部校验后自动发布 Release）。
+- 账号备份解密依赖浏览器 Web Crypto API（`crypto.subtle`），需在 HTTPS 或 `localhost` 安全上下文中访问站点。
+
 ## 1.3.13 — 2026-12-08
 
 - Keep the three action pills (`Get License` / `Download` / `Version History`) strictly single-line without character wrapping on narrow mobile viewports in Product Detail and Add Download, and suppress `select::picker-icon` in Customizable Select engines.

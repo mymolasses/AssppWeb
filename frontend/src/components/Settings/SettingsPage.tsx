@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import PageContainer from '../Layout/PageContainer';
+import Alert from '../common/Alert';
 import Modal from '../common/Modal';
 import { useAccountsStore } from '../../store/accounts';
 import { useToastStore } from '../../store/toast';
@@ -40,9 +41,78 @@ const entityTypes = [
   { value: 'macSoftware', label: 'Mac' },
 ];
 
+function readBackupFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result === 'string') {
+        resolve(result);
+        return;
+      }
+      if (result && typeof (result as ArrayBuffer).byteLength === 'number') {
+        resolve(new TextDecoder('utf-8').decode(new Uint8Array(result as ArrayBuffer)));
+        return;
+      }
+      resolve('');
+    };
+    reader.onerror = () => {
+      reject(reader.error ?? new Error('Failed to read backup file'));
+    };
+    reader.onabort = () => {
+      reject(new Error('Backup file read aborted'));
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function parseImportedAccounts(parsed: unknown): Account[] {
+  // Accept the current versioned backup envelope and legacy raw arrays.
+  const rawAccounts = Array.isArray(parsed)
+    ? parsed
+    : parsed &&
+        typeof parsed === 'object' &&
+        (parsed as { format?: unknown }).format === ACCOUNT_BACKUP_FORMAT &&
+        (parsed as { version?: unknown }).version === ACCOUNT_BACKUP_VERSION &&
+        Array.isArray((parsed as { accounts?: unknown }).accounts)
+      ? (parsed as { accounts: unknown[] }).accounts
+      : null;
+
+  if (!rawAccounts) {
+    throw new Error('Invalid format');
+  }
+
+  const deduplicated = new Map<string, Account>();
+  for (const item of rawAccounts) {
+    if (!item || typeof item !== 'object') continue;
+    const record = item as Record<string, unknown>;
+    const email = typeof record.email === 'string' ? record.email.trim() : '';
+    if (!email) continue;
+
+    const cookies = Array.isArray(record.cookies)
+      ? record.cookies
+      : Array.isArray(record.cookie)
+        ? record.cookie
+        : [];
+
+    deduplicated.set(email.toLowerCase(), {
+      ...(record as unknown as Account),
+      email,
+      cookies,
+    });
+  }
+
+  const valid = Array.from(deduplicated.values());
+  if (valid.length === 0) {
+    throw new Error('No valid accounts found');
+  }
+  return valid;
+}
+
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
-  const { accounts, addAccount, updateAccount } = useAccountsStore();
+  const { accounts, loadAccounts, addAccount, updateAccount, removeAccount } =
+    useAccountsStore();
   const { defaultCountry, defaultEntity, setDefaultCountry, setDefaultEntity } =
     useSettingsStore();
   const addToast = useToastStore((s) => s.addToast);
@@ -53,8 +123,11 @@ export default function SettingsPage() {
   const [exportPassword, setExportPassword] = useState('');
   const [exportConfirmPassword, setExportConfirmPassword] = useState('');
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const importReadSeqRef = useRef(0);
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importReading, setImportReading] = useState(false);
+  const [importFileName, setImportFileName] = useState('');
+  const [importFileError, setImportFileError] = useState('');
   const [importPassword, setImportPassword] = useState('');
   const [importFileData, setImportFileData] = useState('');
 
@@ -72,7 +145,18 @@ export default function SettingsPage() {
     t(`countries.${a}`, a).localeCompare(t(`countries.${b}`, b)),
   );
 
+  const closeImportModal = () => {
+    importReadSeqRef.current += 1;
+    setImportModalOpen(false);
+    setImportReading(false);
+    setImportFileName('');
+    setImportFileError('');
+    setImportPassword('');
+    setImportFileData('');
+  };
+
   const handleExport = async () => {
+    if (!exportPassword || !exportConfirmPassword) return;
     if (exportPassword !== exportConfirmPassword) {
       addToast(t('settings.data.passwordMismatch'), 'error');
       return;
@@ -103,69 +187,78 @@ export default function SettingsPage() {
     }
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
+    const readSeq = ++importReadSeqRef.current;
+    setImportFileName(file.name);
+    setImportFileData('');
+    setImportFileError('');
+    setImportPassword('');
+    setImportReading(true);
+    setImportModalOpen(true);
+
+    try {
+      const content = await readBackupFile(file);
+      if (importReadSeqRef.current !== readSeq) return;
+      if (!content.trim()) {
+        throw new Error('Empty backup file');
+      }
       setImportFileData(content);
-      setImportModalOpen(true);
-    };
-    reader.readAsText(file);
-    e.target.value = '';
+    } catch {
+      if (importReadSeqRef.current !== readSeq) return;
+      const message = t('settings.data.importReadFailed');
+      setImportFileError(message);
+      addToast(message, 'error');
+    } finally {
+      if (importReadSeqRef.current === readSeq) {
+        setImportReading(false);
+      }
+      // Reset only after FileReader finishes so iOS Safari/PWA does not revoke
+      // the temporary security-scoped file reference mid-read.
+      input.value = '';
+    }
   };
 
   const handleImport = async () => {
+    if (importReading || !importFileData || !importPassword) return;
     try {
       const parsed = await decryptData(importFileData, importPassword);
-      // Accept the current versioned backup envelope and legacy raw arrays.
-      const importedAccounts = Array.isArray(parsed)
-        ? parsed
-        : parsed?.format === ACCOUNT_BACKUP_FORMAT &&
-            parsed?.version === ACCOUNT_BACKUP_VERSION &&
-            Array.isArray(parsed.accounts)
-          ? parsed.accounts
-          : null;
-      if (!importedAccounts) throw new Error('Invalid format');
-      const valid = importedAccounts.filter(
-        (item: any) =>
-          item &&
-          typeof item === 'object' &&
-          typeof item.email === 'string' &&
-          item.email.length > 0,
-      ) as Account[];
-      if (valid.length === 0) throw new Error('No valid accounts found');
+      const valid = parseImportedAccounts(parsed);
 
-      if (accounts.length === 0) {
+      await loadAccounts();
+      const currentAccounts = useAccountsStore.getState().accounts;
+
+      if (currentAccounts.length === 0) {
         for (const acc of valid) {
           await addAccount(acc);
         }
         addToast(t('settings.data.importSuccess'), 'success');
-        setImportModalOpen(false);
-        setImportPassword('');
+        closeImportModal();
       } else {
+        const existingLower = new Set(
+          currentAccounts.map((a) => a.email.toLowerCase()),
+        );
         let conflictCount = 0;
         let newCount = 0;
         valid.forEach((imported) => {
-          if (accounts.some((a) => a.email === imported.email)) conflictCount++;
+          if (existingLower.has(imported.email.toLowerCase())) conflictCount++;
           else newCount++;
         });
 
         if (conflictCount > 0) {
           setConflictStats({ conflict: conflictCount, new: newCount });
           setPendingAccounts(valid);
-          setImportModalOpen(false);
-          setImportPassword('');
+          closeImportModal();
           setConflictModalOpen(true);
         } else {
           for (const acc of valid) {
             await addAccount(acc);
           }
           addToast(t('settings.data.importSuccess'), 'success');
-          setImportModalOpen(false);
-          setImportPassword('');
+          closeImportModal();
         }
       }
     } catch {
@@ -174,10 +267,21 @@ export default function SettingsPage() {
   };
 
   const handleResolveConflict = async (overwrite: boolean) => {
+    const currentAccounts = useAccountsStore.getState().accounts;
+    const existingByLower = new Map(
+      currentAccounts.map((a) => [a.email.toLowerCase(), a]),
+    );
     for (const imported of pendingAccounts) {
-      const exists = accounts.some((a) => a.email === imported.email);
-      if (exists) {
-        if (overwrite) await updateAccount(imported);
+      const existing = existingByLower.get(imported.email.toLowerCase());
+      if (existing) {
+        if (overwrite) {
+          if (existing.email !== imported.email) {
+            await removeAccount(existing.email);
+            await addAccount(imported);
+          } else {
+            await updateAccount(imported);
+          }
+        }
       } else {
         await addAccount(imported);
       }
@@ -364,24 +468,20 @@ export default function SettingsPage() {
 
               <div className="mb-5 grid w-full min-w-0 grid-cols-2 gap-2.5">
                 <button
+                  type="button"
                   onClick={() => setExportModalOpen(true)}
                   className="bento-btn-primary w-full min-w-0 whitespace-normal break-words px-4 py-2 text-center text-sm transition-colors"
                 >
                   {t('settings.data.exportBtn')}
                 </button>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="bento-btn-secondary w-full min-w-0 whitespace-normal break-words px-4 py-2 text-center text-sm transition-colors"
-                >
-                  {t('settings.data.importBtn')}
-                </button>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  className="hidden"
-                  accept=".enc,.backup,.txt,application/octet-stream,text/plain"
-                  onChange={handleFileSelect}
-                />
+                <label className="bento-btn-secondary relative w-full min-w-0 cursor-pointer whitespace-normal break-words px-4 py-2 text-center text-sm transition-colors focus-within:ring-2 focus-within:ring-[#0071E3]/35">
+                  <span>{t('settings.data.importBtn')}</span>
+                  <input
+                    type="file"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    onChange={handleFileSelect}
+                  />
+                </label>
               </div>
             </div>
 
@@ -441,80 +541,120 @@ export default function SettingsPage() {
         onClose={() => setExportModalOpen(false)}
         title={t('settings.data.exportBtn')}
       >
-        <div className="min-w-0 space-y-4">
-          <div className="min-w-0">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t('settings.data.passwordPrompt')}
-            </label>
-            <input
-              type="password"
-              value={exportPassword}
-              onChange={(e) => setExportPassword(e.target.value)}
-              className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
-            />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleExport();
+          }}
+        >
+          <div className="min-w-0 space-y-4">
+            <div className="min-w-0">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                {t('settings.data.passwordPrompt')}
+              </label>
+              <input
+                type="password"
+                value={exportPassword}
+                onChange={(e) => setExportPassword(e.target.value)}
+                className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="block text-sm font-medium text-[#515154] dark:text-[#D1D1D6] mb-1">
+                {t('settings.data.passwordConfirm')}
+              </label>
+              <input
+                type="password"
+                value={exportConfirmPassword}
+                onChange={(e) => setExportConfirmPassword(e.target.value)}
+                className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
+              />
+            </div>
           </div>
-          <div className="min-w-0">
-            <label className="block text-sm font-medium text-[#515154] dark:text-[#D1D1D6] mb-1">
-              {t('settings.data.passwordConfirm')}
-            </label>
-            <input
-              type="password"
-              value={exportConfirmPassword}
-              onChange={(e) => setExportConfirmPassword(e.target.value)}
-              className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
-            />
+          <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setExportModalOpen(false)}
+              className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
+            >
+              {t('settings.data.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={!exportPassword || !exportConfirmPassword}
+              className="bento-btn-primary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
+            >
+              {t('settings.data.confirmBtn')}
+            </button>
           </div>
-        </div>
-        <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
-          <button
-            onClick={() => setExportModalOpen(false)}
-            className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
-          >
-            {t('settings.data.cancel')}
-          </button>
-          <button
-            onClick={handleExport}
-            disabled={!exportPassword || !exportConfirmPassword}
-            className="bento-btn-primary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
-          >
-            {t('settings.data.confirmBtn')}
-          </button>
-        </div>
+        </form>
       </Modal>
 
       <Modal
         open={importModalOpen}
-        onClose={() => setImportModalOpen(false)}
+        onClose={closeImportModal}
         title={t('settings.data.importBtn')}
       >
-        <div className="min-w-0 space-y-4">
-          <div className="min-w-0">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t('settings.data.passwordPrompt')}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleImport();
+          }}
+        >
+          <div className="min-w-0 space-y-4">
+            <label className="bento-subcard relative flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-[#1D1D1F] transition-colors hover:bg-[#ECECF0] focus-within:ring-2 focus-within:ring-[#0071E3]/35 dark:text-[#F5F5F7] dark:hover:bg-[#2F2F35]">
+              <span className="min-w-0 truncate">
+                {importFileName || t('settings.data.chooseFile')}
+              </span>
+              <span className="shrink-0 text-xs font-medium text-[#0071E3] dark:text-[#2997FF]">
+                {t('settings.data.chooseFile')}
+              </span>
+              <input
+                type="file"
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                onChange={handleFileSelect}
+              />
             </label>
-            <input
-              type="password"
-              value={importPassword}
-              onChange={(e) => setImportPassword(e.target.value)}
-              className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
-            />
+            {importReading && (
+              <p className="text-xs text-[#6E6E73] dark:text-[#A1A1A6]">
+                {t('settings.data.readingFile')}
+              </p>
+            )}
+            {importFileError && <Alert type="error">{importFileError}</Alert>}
+            <div className="min-w-0">
+              <label
+                htmlFor="import-backup-password"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
+                {t('settings.data.passwordPrompt')}
+              </label>
+              <input
+                id="import-backup-password"
+                type="password"
+                value={importPassword}
+                onChange={(e) => setImportPassword(e.target.value)}
+                autoFocus
+                className="bento-field block w-full min-w-0 max-w-full px-3.5 py-2.5 text-base transition-colors"
+              />
+            </div>
           </div>
-        </div>
-        <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
-          <button
-            onClick={() => setImportModalOpen(false)}
-            className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
-          >
-            {t('settings.data.cancel')}
-          </button>
-          <button
-            onClick={handleImport}
-            disabled={!importPassword}
-            className="bento-btn-primary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
-          >
-            {t('settings.data.confirmBtn')}
-          </button>
-        </div>
+          <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
+            <button
+              type="button"
+              onClick={closeImportModal}
+              className="bento-btn-secondary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
+            >
+              {t('settings.data.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={importReading || !importFileData || !importPassword}
+              className="bento-btn-primary min-w-0 whitespace-normal break-words px-5 py-2 text-sm transition-colors sm:w-auto"
+            >
+              {t('settings.data.confirmBtn')}
+            </button>
+          </div>
+        </form>
       </Modal>
 
       <Modal

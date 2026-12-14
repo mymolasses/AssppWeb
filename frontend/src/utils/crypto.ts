@@ -87,10 +87,17 @@ export async function decryptData(
   password: string,
 ): Promise<any> {
   try {
-    const binary = atob(encryptedBase64);
+    const normalized = encryptedBase64
+      .replace(/^\uFEFF/, '')
+      .replace(/\s+/g, '');
+    const binary = atob(normalized);
     const combined = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) {
       combined[i] = binary.charCodeAt(i);
+    }
+
+    if (combined.length <= SALT_LENGTH + IV_LENGTH + 16) {
+      throw new Error('Encrypted payload is too short.');
     }
 
     const salt = combined.subarray(0, SALT_LENGTH);
