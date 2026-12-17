@@ -207,12 +207,17 @@ describe('PackageQuickActions', () => {
     expect(useToastStore.getState().toasts.some(toast => toast.type === 'error')).toBe(false);
   });
 
-  it('opens the QR code share modal and copies the install link when clicking share', async () => {
+  it('copies the install link and invokes native navigator.share (AirDrop) when clicking share', async () => {
     const user = userEvent.setup();
     const clipboardWrite = vi.fn().mockResolvedValue(undefined);
+    const nativeShare = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: clipboardWrite },
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: nativeShare,
     });
 
     render(<PackageQuickActions task={createTask()} />);
@@ -220,20 +225,12 @@ describe('PackageQuickActions', () => {
       screen.getByRole('button', { name: 'downloads.package.share' }),
     );
 
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'downloads.package.qrShareTitle' }),
-    ).toBeInTheDocument();
-    expect(dialog.querySelector('svg')).not.toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'downloads.package.copyLink' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'downloads.package.saveQr' }),
-    ).toBeInTheDocument();
     expect(clipboardWrite).toHaveBeenCalledWith(
       expect.stringMatching(/^itms-services:\/\//),
     );
+    expect(nativeShare).toHaveBeenCalledWith({
+      title: 'Utility/App',
+      text: expect.stringMatching(/^itms-services:\/\//),
+    });
   });
 });

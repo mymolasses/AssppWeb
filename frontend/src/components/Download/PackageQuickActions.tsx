@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import ProgressBar from '../common/ProgressBar';
-import PackageQrModal, { copyInstallText } from './PackageQrModal';
+import { copyInstallText } from './PackageQrModal';
 import { isPreviewDownloadTask } from './previewTasks';
 import { useToastStore } from '../../store/toast';
 import { getInstallInfo } from '../../api/install';
@@ -17,8 +17,6 @@ interface PackageQuickActionsProps {
   size?: 'compact' | 'default';
 }
 
-const iconClassName = 'h-4 w-4 shrink-0';
-
 export default function PackageQuickActions({
   task,
   size = 'default',
@@ -29,7 +27,6 @@ export default function PackageQuickActions({
     useState<PackageDownloadProgress | null>(null);
   const downloadController = useRef<AbortController | null>(null);
   const [installRequested, setInstallRequested] = useState(false);
-  const [qrOpen, setQrOpen] = useState(false);
 
   useEffect(() => () => downloadController.current?.abort(), []);
 
@@ -37,6 +34,8 @@ export default function PackageQuickActions({
 
   const installInfo = getInstallInfo(task.id);
   const isPreview = isPreviewDownloadTask(task);
+  const iconClass =
+    size === 'compact' ? 'h-3.5 w-3.5 shrink-0' : 'h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4';
   const sizeClass =
     size === 'compact'
       ? 'bento-btn-sm px-2.5'
@@ -73,17 +72,46 @@ export default function PackageQuickActions({
       return;
     }
 
-    setQrOpen(true);
+    const canNativeShare = typeof navigator.share === 'function';
+    let copied = false;
 
     try {
       await copyInstallText(installInfo.installUrl);
+      copied = true;
       addToast(
         t('downloads.package.copied'),
         'success',
         t('toast.title.shareAcquired'),
       );
     } catch {
-      // QR share modal is already open with an explicit Copy Link button.
+      if (!canNativeShare) {
+        addToast(
+          t('downloads.package.shareFailed'),
+          'error',
+          t('downloads.package.share'),
+        );
+        return;
+      }
+    }
+
+    if (canNativeShare) {
+      try {
+        await navigator.share({
+          title: task.displayName || task.software.name,
+          text: installInfo.installUrl,
+        });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        if (!copied) {
+          addToast(
+            t('downloads.package.shareFailed'),
+            'error',
+            t('downloads.package.share'),
+          );
+        }
+      }
     }
   }
 
@@ -133,103 +161,88 @@ export default function PackageQuickActions({
   }
 
   return (
-    <>
-      <div
-        className="grid min-w-0 grid-cols-3 gap-2"
-        aria-label={t('downloads.package.quickActions')}
-        data-testid="package-quick-actions"
+    <div
+      className="grid min-w-0 grid-cols-3 gap-2"
+      aria-label={t('downloads.package.quickActions')}
+      data-testid="package-quick-actions"
+    >
+      <a
+        href={installInfo.installUrl}
+        onClick={handleInstall}
+        className={`bento-btn-primary ${sizeClass} min-w-0 gap-1.5 transition-colors`}
+        aria-label={t('downloads.package.install')}
       >
-        <a
-          href={installInfo.installUrl}
-          onClick={handleInstall}
-          className={`bento-btn-primary ${sizeClass} min-w-0 gap-1.5 transition-colors`}
-          aria-label={t('downloads.package.install')}
-        >
-          <InstallIcon />
-          <span className="truncate">
-            {t('downloads.package.installShort')}
-          </span>
-        </a>
+        <InstallIcon className={iconClass} />
+        <span className="truncate">{t('downloads.package.installShort')}</span>
+      </a>
 
-        <button
-          type="button"
-          onClick={() => void handleShare()}
-          className={secondaryButton}
-          aria-label={t('downloads.package.share')}
-        >
-          <ShareIcon />
-          <span className="truncate">{t('downloads.package.share')}</span>
-        </button>
+      <button
+        type="button"
+        onClick={() => void handleShare()}
+        className={secondaryButton}
+        aria-label={t('downloads.package.share')}
+      >
+        <ShareIcon className={iconClass} />
+        <span className="truncate">{t('downloads.package.share')}</span>
+      </button>
 
-        <button
-          type="button"
-          onClick={() => void handleDownload()}
-          disabled={downloadProgress !== null}
-          className={secondaryButton}
-          aria-label={t('downloads.package.downloadIpa')}
-        >
-          <DownloadIcon />
-          <span className="truncate">
-            {t('downloads.package.downloadShort')}
-          </span>
-        </button>
+      <button
+        type="button"
+        onClick={() => void handleDownload()}
+        disabled={downloadProgress !== null}
+        className={secondaryButton}
+        aria-label={t('downloads.package.downloadIpa')}
+      >
+        <DownloadIcon className={iconClass} />
+        <span className="truncate">{t('downloads.package.downloadShort')}</span>
+      </button>
 
-        {downloadProgress && (
-          <div className="col-span-3 min-w-0 space-y-2" role="status">
-            {downloadProgress.total ? (
-              <ProgressBar
-                progress={
-                  (downloadProgress.loaded / downloadProgress.total) * 100
-                }
-                label={t('downloads.package.downloadIpa')}
-              />
-            ) : (
-              <span className="block text-xs text-gray-500 dark:text-gray-400">
-                {t('downloads.package.receiving')}
-              </span>
-            )}
-            <div className="flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
-              <span>
-                {formatBytes(String(downloadProgress.loaded))}
-                {downloadProgress.total
-                  ? ` / ${formatBytes(String(downloadProgress.total))} · ${Math.min(
-                      100,
-                      Math.floor(
-                        (downloadProgress.loaded / downloadProgress.total) *
-                          100,
-                      ),
-                    )}%`
-                  : ''}
-              </span>
-              <button
-                type="button"
-                onClick={() => downloadController.current?.abort()}
-                className="font-medium text-[#0071E3] hover:underline dark:text-[#2997FF]"
-              >
-                {t('downloads.package.cancelDownload')}
-              </button>
-            </div>
+      {downloadProgress && (
+        <div className="col-span-3 min-w-0 space-y-2" role="status">
+          {downloadProgress.total ? (
+            <ProgressBar
+              progress={
+                (downloadProgress.loaded / downloadProgress.total) * 100
+              }
+              label={t('downloads.package.downloadIpa')}
+            />
+          ) : (
+            <span className="block text-xs text-gray-500 dark:text-gray-400">
+              {t('downloads.package.receiving')}
+            </span>
+          )}
+          <div className="flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+            <span>
+              {formatBytes(String(downloadProgress.loaded))}
+              {downloadProgress.total
+                ? ` / ${formatBytes(String(downloadProgress.total))} · ${Math.min(
+                    100,
+                    Math.floor(
+                      (downloadProgress.loaded / downloadProgress.total) * 100,
+                    ),
+                  )}%`
+                : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => downloadController.current?.abort()}
+              className="font-medium text-[#0071E3] hover:underline dark:text-[#2997FF]"
+            >
+              {t('downloads.package.cancelDownload')}
+            </button>
           </div>
-        )}
-
-        {installRequested && (
-          <p
-            role="status"
-            className="col-span-3 text-xs text-gray-500 dark:text-gray-400"
-          >
-            {t('downloads.package.installHint')}
-          </p>
-        )}
-      </div>
-
-      {!isPreview && (
-        <PackageQrModal
-          open={qrOpen}
-          onClose={() => setQrOpen(false)}
-          task={task}
-        />
+        </div>
       )}
-    </>
+
+      {installRequested && (
+        <p
+          role="status"
+          className="col-span-3 text-xs text-gray-500 dark:text-gray-400"
+        >
+          {t('downloads.package.installHint')}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -241,11 +254,11 @@ function packageFileName(task: DownloadTask): string {
   return `${safeName}.ipa`;
 }
 
-function InstallIcon() {
+function InstallIcon({ className }: { className: string }) {
   return (
     <svg
       aria-hidden="true"
-      className={iconClassName}
+      className={className}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -260,11 +273,11 @@ function InstallIcon() {
   );
 }
 
-function ShareIcon() {
+function ShareIcon({ className }: { className: string }) {
   return (
     <svg
       aria-hidden="true"
-      className={iconClassName}
+      className={className}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -279,11 +292,11 @@ function ShareIcon() {
   );
 }
 
-function DownloadIcon() {
+function DownloadIcon({ className }: { className: string }) {
   return (
     <svg
       aria-hidden="true"
-      className={iconClassName}
+      className={className}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"

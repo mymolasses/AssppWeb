@@ -38,90 +38,92 @@
 /* Enable class-based dark mode strategy for Tailwind v4 */
 @variant dark (&:where(.dark, .dark *));
 
-:root {
-  font-family: var(--font-sans);
-  font-synthesis: none;
-  color: #1d1d1f;
-  background: #f2f2f5;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    color: #1d1d1f;
+    background: #f2f2f5;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-html,
-body,
-#root {
-  min-height: 100%;
-}
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
 
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  min-height: 100dvh;
-  margin: 0;
-  background: #f2f2f5;
-  color: #1d1d1f;
-  overscroll-behavior-y: none;
-}
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    background: #f2f2f5;
+    color: #1d1d1f;
+    overscroll-behavior-y: none;
+  }
 
-html.dark,
-html.dark body {
-  color: #f5f5f7;
-  background: #09090b;
-}
+  html.dark,
+  html.dark body {
+    color: #f5f5f7;
+    background: #09090b;
+  }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
 
-input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not([type='file']),
-select {
-  min-height: 2.75rem;
-}
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not([type='file']),
+  select {
+    min-height: 2.75rem;
+  }
 
-select:not([multiple]):not([size]) {
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  appearance: none !important;
-  padding-right: 2.15rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.75 4.5 4.5 4.5-4.5' fill='none' stroke='%236e6e73' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 0.7rem 0.46rem;
-}
+  select:not([multiple]):not([size]) {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    padding-right: 2.15rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.75 4.5 4.5 4.5-4.5' fill='none' stroke='%236e6e73' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 0.7rem 0.46rem;
+  }
 
-html.dark select:not([multiple]):not([size]) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.75 4.5 4.5 4.5-4.5' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
+  html.dark select:not([multiple]):not([size]) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.75 4.5 4.5 4.5-4.5' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
 
-select::-ms-expand,
-select::picker-icon {
-  display: none !important;
-}
+  select::-ms-expand,
+  select::picker-icon {
+    display: none !important;
+  }
 
-button,
-a,
-input,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
+  button,
+  a,
+  input,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-::selection {
-  color: #1d1d1f;
-  background: #b3d6ff;
-}
+  ::selection {
+    color: #1d1d1f;
+    background: #b3d6ff;
+  }
 
-html.dark ::selection {
-  color: #ffffff;
-  background: #004999;
-}
+  html.dark ::selection {
+    color: #ffffff;
+    background: #004999;
+  }
 
-* {
-  scrollbar-color: color-mix(in srgb, #86868b 40%, transparent) transparent;
-  scrollbar-width: thin;
+  * {
+    scrollbar-color: color-mix(in srgb, #86868b 40%, transparent) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -406,12 +408,8 @@ html.dark ::selection {
 
 @utility bento-btn-sm {
   min-height: 2.5rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  @media (min-width: 640px) {
-    font-size: 0.8125rem;
-    line-height: 1.125rem;
-  }
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }
 
 @utility safe-top {

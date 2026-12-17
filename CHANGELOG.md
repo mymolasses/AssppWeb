@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.16 — 2026-12-17
+
+- Fix Tailwind CSS v4 cascade layer override where unlayered `button, input, select, textarea { font: inherit }` in `index.css` beat `@layer utilities`, causing `<button>` elements (`16px` regular) and `<a>` link pills (`12px` medium) on the same row to render with mismatched font sizes and weights: move all base element resets inside `@layer base` so `<button>` and `<a>` share identical `13px`/`14px` `font-medium` typography across the entire app, and harmonize icons across all 6 action pills on Download cards and Package Detail.
+- Restore native system share sheet / iOS AirDrop link sharing (`navigator.share` + clipboard copy) on the `Share` button while keeping the dedicated `QR Code` button (on both Download cards and Package Detail) for opening the scannable QR Code Share modal (`PackageQrModal`).
+
 ## 1.3.15 — 2026-12-17
 
 - Unify button typography, heights, weights (`font-medium`), and pill styles across every page and modal: establish two strict Apple Light Bento 2.0 button size tiers (`2.75rem / 14px` standard page/modal actions and `2.5rem / 12–13px` `bento-btn-sm` multi-button card/toolbar pills) plus unified semantic variants (`bento-btn-primary`, `bento-btn-secondary`, `bento-btn-tint`, `bento-btn-danger`, `bento-btn-danger-solid`), upgrading all remaining legacy `rounded-md`/`rounded-lg`/mixed-weight controls across Home, Accounts, Search, Product Detail, AppStoreLink, Downloads, Package Detail, Upload IPA, Settings, and Auth gates.
