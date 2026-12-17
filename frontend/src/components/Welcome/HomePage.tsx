@@ -109,14 +109,14 @@ export default function HomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to={primaryAction.to}
-                className="bento-btn-primary gap-2 px-6 py-2.5 text-[15px] transition-colors"
+                className="bento-btn-primary gap-1.5 px-5 transition-colors"
               >
                 {primaryAction.label}
                 <ArrowRightIcon />
               </Link>
               <Link
                 to="/downloads"
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-white/[0.12] px-5 py-2.5 text-[15px] font-medium text-white ring-1 ring-white/[0.15] transition-colors hover:bg-white/[0.18]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-white/[0.12] px-5 text-sm font-medium text-white ring-1 ring-white/[0.15] transition-colors hover:bg-white/[0.18]"
               >
                 {t('home.actions.viewDownloads')}
               </Link>

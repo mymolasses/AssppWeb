@@ -65,7 +65,7 @@ export default function AccountDetail() {
           <p className="text-gray-500 mb-4">{t('accounts.detail.notFound')}</p>
           <button
             onClick={() => navigate('/accounts')}
-            className="text-blue-600 hover:text-blue-700 font-medium"
+            className="bento-btn-secondary px-5 transition-colors"
           >
             {t('accounts.detail.back')}
           </button>
@@ -274,7 +274,7 @@ export default function AccountDetail() {
                 <button
                   onClick={handleReauth}
                   disabled={reauthing || !/^\d{6}$/.test(reauthCode)}
-                  className="bento-btn-primary shrink-0 gap-2 px-5 py-2.5 text-sm transition-colors disabled:cursor-not-allowed"
+                  className="bento-btn-primary shrink-0 gap-1.5 px-5 transition-colors disabled:cursor-not-allowed"
                 >
                   {reauthing && <Spinner />}
                   {t('accounts.detail.verify')}
@@ -287,7 +287,7 @@ export default function AccountDetail() {
             <button
               onClick={handleReauth}
               disabled={reauthing || needsCode}
-              className="bento-btn-primary min-w-0 gap-1.5 px-2.5 py-2.5 text-xs transition-colors disabled:cursor-not-allowed sm:gap-2 sm:px-5 sm:text-sm"
+              className="bento-btn-primary bento-btn-sm min-w-0 gap-1.5 px-2.5 transition-colors disabled:cursor-not-allowed sm:min-h-11 sm:px-5 sm:text-sm"
             >
               {reauthing && <Spinner />}
               <span className="truncate">{t('accounts.detail.reauth')}</span>
@@ -295,14 +295,14 @@ export default function AccountDetail() {
 
             <button
               onClick={() => navigate('/accounts')}
-              className="bento-btn-secondary min-w-0 px-2.5 py-2.5 text-xs transition-colors sm:px-5 sm:text-sm"
+              className="bento-btn-secondary bento-btn-sm min-w-0 px-2.5 transition-colors sm:min-h-11 sm:px-5 sm:text-sm"
             >
               <span className="truncate">{t('accounts.detail.back')}</span>
             </button>
 
             <button
               onClick={() => setShowDelete((prev) => !prev)}
-              className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-red-500/25 bg-red-50/70 px-2.5 py-2.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100/80 sm:ml-auto sm:px-5 sm:text-sm dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
+              className="bento-btn-danger bento-btn-sm min-w-0 px-2.5 transition-colors sm:ml-auto sm:min-h-11 sm:px-5 sm:text-sm"
             >
               <span className="truncate">{t('accounts.detail.delete')}</span>
             </button>
@@ -316,13 +316,13 @@ export default function AccountDetail() {
               <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                 <button
                   onClick={() => setShowDelete(false)}
-                  className="bento-btn-secondary min-h-10 px-4 py-2 text-xs transition-colors sm:text-sm"
+                  className="bento-btn-secondary bento-btn-sm px-4 transition-colors"
                 >
                   {t('accounts.detail.cancel')}
                 </button>
                 <button
                   onClick={handleDelete}
-                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-red-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-red-700 sm:text-sm"
+                  className="bento-btn-danger-solid bento-btn-sm px-4 transition-colors"
                 >
                   {t('accounts.detail.confirmDelete')}
                 </button>

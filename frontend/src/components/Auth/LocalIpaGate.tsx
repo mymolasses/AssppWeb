@@ -50,12 +50,15 @@ export default function LocalIpaGate({
   if (unlocked) return <>{children}</>;
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
-        <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
+    <div className="flex min-h-[60vh] items-center justify-center px-4">
+      <form
+        onSubmit={handleSubmit}
+        className="bento-card w-full max-w-sm space-y-4 p-6"
+      >
+        <h1 className="text-[19px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
           {t("localIpa.title")}
         </h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm leading-6 text-[#515154] dark:text-[#A1A1A6]">
           {t("localIpa.description")}
         </p>
         <input
@@ -64,13 +67,13 @@ export default function LocalIpaGate({
           onChange={(event) => setPassword(event.target.value)}
           placeholder={t("localIpa.placeholder")}
           autoFocus
-          className="w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-gray-900 dark:text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+          className="bento-field w-full px-3.5 py-2.5 text-base transition-colors"
         />
         {error && <p className="text-sm text-red-600 dark:text-red-400">{t("localIpa.error")}</p>}
         <button
           type="submit"
           disabled={submitting || !password}
-          className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="bento-btn-primary w-full px-5 transition-colors disabled:cursor-not-allowed"
         >
           {submitting ? t("localIpa.verifying") : t("localIpa.submit")}
         </button>

@@ -495,9 +495,9 @@ export default function SettingsPage() {
                   window.location.href = '/';
                 }, 1000);
               }}
-              className="inline-flex min-h-11 w-full min-w-0 items-center justify-center whitespace-normal break-words rounded-full border border-red-500/25 bg-red-50/70 px-4 py-2 text-center text-sm font-medium text-red-600 transition-colors hover:bg-red-100/80 dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
+              className="bento-btn-danger w-full min-w-0 px-4 text-center transition-colors"
             >
-              {t('settings.data.button')}
+              <span className="truncate">{t('settings.data.button')}</span>
             </button>
           </section>
         </div>
@@ -671,22 +671,22 @@ export default function SettingsPage() {
         <div className="flex min-w-0 flex-col gap-2.5">
           <button
             onClick={() => handleResolveConflict(true)}
-            className="inline-flex min-h-11 w-full min-w-0 items-center justify-center whitespace-normal break-words rounded-full bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+            className="bento-btn-danger-solid w-full min-w-0 px-4 transition-colors"
           >
-            {t('settings.data.conflictOverwrite')}
+            <span className="truncate">{t('settings.data.conflictOverwrite')}</span>
           </button>
           <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={() => handleResolveConflict(false)}
-              className="bento-btn-primary min-w-0 whitespace-normal break-words px-3 py-2 text-xs transition-colors sm:text-sm"
+              className="bento-btn-primary min-w-0 px-3 transition-colors"
             >
-              {t('settings.data.conflictSkip')}
+              <span className="truncate">{t('settings.data.conflictSkip')}</span>
             </button>
             <button
               onClick={() => setConflictModalOpen(false)}
-              className="bento-btn-secondary min-w-0 whitespace-normal break-words px-3 py-2 text-xs transition-colors sm:text-sm"
+              className="bento-btn-secondary min-w-0 px-3 transition-colors"
             >
-              {t('settings.data.cancel')}
+              <span className="truncate">{t('settings.data.cancel')}</span>
             </button>
           </div>
         </div>

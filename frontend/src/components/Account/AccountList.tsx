@@ -19,7 +19,7 @@ export default function AccountList() {
       action={
         <Link
           to="/accounts/add"
-          className="bento-btn-primary px-5 py-2 text-sm transition-colors"
+          className="bento-btn-primary px-5 transition-colors"
         >
           {t('accounts.add')}
         </Link>
@@ -54,7 +54,7 @@ export default function AccountList() {
           </p>
           <Link
             to="/accounts/add"
-            className="bento-btn-primary gap-2 px-6 py-2.5 text-sm transition-colors"
+            className="bento-btn-primary gap-1.5 px-6 transition-colors"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />

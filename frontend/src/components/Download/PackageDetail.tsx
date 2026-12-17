@@ -287,7 +287,7 @@ function PackageDetailContent() {
               <Link
                 to={`/search/${task.software.id}`}
                 state={{ app: task.software, country: appDetailCountry }}
-                className="bento-btn-primary min-h-10 min-w-0 px-3 py-2 text-center text-xs transition-colors sm:text-sm"
+                className="bento-btn-primary bento-btn-sm min-w-0 px-3 text-center transition-colors"
               >
                 <span className="truncate">
                   {t('downloads.package.openSiteAppDetail')}
@@ -296,7 +296,7 @@ function PackageDetailContent() {
               <Link
                 to={`/search/${task.software.id}/versions`}
                 state={{ app: task.software, country: appDetailCountry }}
-                className="bento-btn-secondary min-h-10 min-w-0 px-3 py-2 text-center text-xs transition-colors sm:text-sm"
+                className="bento-btn-secondary bento-btn-sm min-w-0 px-3 text-center transition-colors"
               >
                 <span className="truncate">
                   {t('search.product.versionHistory')}
@@ -418,7 +418,7 @@ function PackageDetailContent() {
               >
                 {t('downloads.package.displayName')}
               </label>
-              <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+              <div className="flex min-w-0 items-center gap-2">
                 <input
                   id="package-display-name"
                   type="text"
@@ -427,13 +427,13 @@ function PackageDetailContent() {
                   disabled={savingDisplayName}
                   onChange={(event) => setDisplayNameInput(event.target.value)}
                   placeholder={task.software.name}
-                  className="min-h-11 min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="bento-field min-w-0 flex-1 px-3.5 py-2 text-sm transition-colors disabled:opacity-55"
                 />
                 <button
                   type="button"
                   onClick={handleSaveDisplayName}
                   disabled={savingDisplayName}
-                  className="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+                  className="bento-btn-primary shrink-0 px-5 transition-colors"
                 >
                   {savingDisplayName
                     ? t('downloads.package.savingDisplayName')
@@ -480,7 +480,7 @@ function PackageDetailContent() {
                 type="button"
                 onClick={handleCheckUpdate}
                 disabled={checkingUpdate || (!account && !isPreview)}
-                className="bento-btn-secondary min-h-11 min-w-0 px-3 py-2 text-xs transition-colors disabled:cursor-not-allowed sm:text-sm"
+                className="bento-btn-secondary bento-btn-sm min-w-0 px-3 transition-colors disabled:cursor-not-allowed sm:min-h-11 sm:text-sm"
               >
                 <span className="truncate">
                   {checkingUpdate
@@ -493,7 +493,7 @@ function PackageDetailContent() {
               <button
                 type="button"
                 onClick={handlePause}
-                className="bento-btn-secondary min-h-11 min-w-0 px-3 py-2 text-xs transition-colors sm:text-sm"
+                className="bento-btn-secondary bento-btn-sm min-w-0 px-3 transition-colors sm:min-h-11 sm:text-sm"
               >
                 <span className="truncate">{t('downloads.package.pause')}</span>
               </button>
@@ -502,7 +502,7 @@ function PackageDetailContent() {
               <button
                 type="button"
                 onClick={handleResume}
-                className="bento-btn-primary min-h-11 min-w-0 px-3 py-2 text-xs transition-colors sm:text-sm"
+                className="bento-btn-tint bento-btn-sm min-w-0 px-3 transition-colors sm:min-h-11 sm:text-sm"
               >
                 <span className="truncate">{t('downloads.package.resume')}</span>
               </button>
@@ -510,7 +510,7 @@ function PackageDetailContent() {
             <button
               type="button"
               onClick={handleDelete}
-              className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-red-500/25 bg-red-50/70 px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-100/80 sm:text-sm dark:border-red-500/30 dark:bg-red-950/35 dark:text-red-400 dark:hover:bg-red-950/60"
+              className="bento-btn-danger bento-btn-sm min-w-0 px-3 transition-colors sm:min-h-11 sm:text-sm"
             >
               <span className="truncate">{t('downloads.package.delete')}</span>
             </button>
@@ -522,7 +522,7 @@ function PackageDetailContent() {
                 type="button"
                 onClick={handleAnalyzeSigning}
                 disabled={checkingSigning}
-                className="bento-btn-secondary w-full px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed"
+                className="bento-btn-secondary w-full px-4 transition-colors disabled:cursor-not-allowed"
               >
                 {checkingSigning
                   ? t('downloads.signing.checking')
@@ -589,7 +589,7 @@ function PackageDetailContent() {
               <select
                 value={selectedVersion}
                 onChange={(event) => setSelectedVersion(event.target.value)}
-                className="min-h-11 w-full min-w-0 max-w-full truncate rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="bento-field w-full min-w-0 max-w-full truncate px-3.5 py-2 text-sm transition-colors"
               >
                 {availableVersions.map((version, index) => (
                   <option key={version} value={version}>
@@ -601,18 +601,18 @@ function PackageDetailContent() {
               </select>
             </div>
           )}
-          <div className="mt-6 grid min-w-0 grid-cols-2 gap-2">
+          <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => setShowUpdateModal(false)}
-              className="min-h-11 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="bento-btn-secondary min-w-0 px-4 transition-colors"
             >
               {t('settings.data.cancel')}
             </button>
             <button
               type="button"
               onClick={handleConfirmUpdate}
-              className="min-h-11 min-w-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+              className="bento-btn-primary min-w-0 px-4 transition-colors"
             >
               {t('downloads.package.update')}
             </button>

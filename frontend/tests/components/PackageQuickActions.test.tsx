@@ -206,4 +206,34 @@ describe('PackageQuickActions', () => {
     expect(downloads.download.mock.calls[0][3].aborted).toBe(true);
     expect(useToastStore.getState().toasts.some(toast => toast.type === 'error')).toBe(false);
   });
+
+  it('opens the QR code share modal and copies the install link when clicking share', async () => {
+    const user = userEvent.setup();
+    const clipboardWrite = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: clipboardWrite },
+    });
+
+    render(<PackageQuickActions task={createTask()} />);
+    await user.click(
+      screen.getByRole('button', { name: 'downloads.package.share' }),
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'downloads.package.qrShareTitle' }),
+    ).toBeInTheDocument();
+    expect(dialog.querySelector('svg')).not.toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'downloads.package.copyLink' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'downloads.package.saveQr' }),
+    ).toBeInTheDocument();
+    expect(clipboardWrite).toHaveBeenCalledWith(
+      expect.stringMatching(/^itms-services:\/\//),
+    );
+  });
 });

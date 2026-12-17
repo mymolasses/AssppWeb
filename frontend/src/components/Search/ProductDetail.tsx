@@ -297,7 +297,7 @@ export default function ProductDetail() {
                       type="button"
                       onClick={handlePurchase}
                       disabled={loadingAction !== null}
-                      className="inline-flex min-h-10 w-full min-w-0 items-center justify-center whitespace-nowrap rounded-full border border-[#0071E3]/20 bg-[#0071E3]/[0.08] px-1.5 py-2 text-center text-xs font-medium leading-tight text-[#0062C7] transition-colors hover:bg-[#0071E3]/[0.14] disabled:opacity-50 sm:px-2.5 dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF] dark:hover:bg-[#2997FF]/[0.2]"
+                      className="bento-btn-tint bento-btn-sm w-full min-w-0 px-1.5 text-center transition-colors sm:px-2.5"
                     >
                       <span className="truncate">
                         {loadingAction === 'purchase'
@@ -313,7 +313,7 @@ export default function ProductDetail() {
                         onClick={handleDownload}
                         disabled={loadingAction !== null || !account}
                         aria-busy={isDownloading}
-                        className={`bento-btn-primary min-h-10 w-full min-w-0 gap-1 whitespace-nowrap px-1.5 py-2 text-center text-xs leading-tight transition-colors disabled:cursor-not-allowed sm:gap-1.5 sm:px-2.5 ${
+                        className={`bento-btn-primary bento-btn-sm w-full min-w-0 gap-1 px-1.5 text-center transition-colors disabled:cursor-not-allowed sm:gap-1.5 sm:px-2.5 ${
                           !account || (loadingAction !== null && !isDownloading)
                             ? 'opacity-50'
                             : ''
@@ -332,7 +332,7 @@ export default function ProductDetail() {
                       <Link
                         to={`/search/${app.id}/versions`}
                         state={{ app, country }}
-                        className="bento-btn-secondary min-h-10 w-full min-w-0 whitespace-nowrap px-1.5 py-2 text-center text-xs leading-tight transition-colors sm:px-2.5"
+                        className="bento-btn-secondary bento-btn-sm w-full min-w-0 px-1.5 text-center transition-colors sm:px-2.5"
                       >
                         <span className="truncate">
                           {t('search.product.versionHistory')}

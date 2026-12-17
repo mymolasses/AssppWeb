@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.15 — 2026-12-17
+
+- Unify button typography, heights, weights (`font-medium`), and pill styles across every page and modal: establish two strict Apple Light Bento 2.0 button size tiers (`2.75rem / 14px` standard page/modal actions and `2.5rem / 12–13px` `bento-btn-sm` multi-button card/toolbar pills) plus unified semantic variants (`bento-btn-primary`, `bento-btn-secondary`, `bento-btn-tint`, `bento-btn-danger`, `bento-btn-danger-solid`), upgrading all remaining legacy `rounded-md`/`rounded-lg`/mixed-weight controls across Home, Accounts, Search, Product Detail, AppStoreLink, Downloads, Package Detail, Upload IPA, Settings, and Auth gates.
+- Add dedicated QR Code Share modal (`PackageQrModal`) with top-level `createPortal` rendering: clicking `Share` or `QR Code` opens an AirDrop-style scannable OTA installation QR code dialog with one-tap `Copy Link` and `Save QR` (PNG export) actions across mobile and desktop, and replace the redundant `Package Details` button on completed Store IPA download cards with `QR Code` while making the card header directly open Package Details.
+
 ## 1.3.14 — 2026-12-14
 
 本版本重点修复 iOS / iPadOS 浏览器（Safari 及添加到主屏幕的独立 PWA）中选择账号加密备份文件后没有任何反应、不弹出密码输入框的问题，并增强加密备份跨端导入的兼容性与交互体验。

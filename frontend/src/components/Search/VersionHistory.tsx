@@ -176,7 +176,7 @@ export default function VersionHistory() {
               <button
                 onClick={loadVersions}
                 disabled={loading || !account}
-                className="bento-btn-primary w-full shrink-0 px-5 py-2 text-sm transition-colors sm:w-auto"
+                className="bento-btn-primary w-full shrink-0 px-5 transition-colors sm:w-auto"
               >
                 {loading
                   ? t('search.versions.loading')
@@ -225,11 +225,13 @@ export default function VersionHistory() {
                   <button
                     onClick={() => handleDownloadVersion(versionId)}
                     disabled={isDownloading || downloadingVersion !== null}
-                    className="bento-btn-primary max-w-[45%] shrink-0 px-4 py-2 text-center text-sm leading-tight [overflow-wrap:anywhere] transition-colors"
+                    className="bento-btn-primary bento-btn-sm max-w-[45%] shrink-0 px-4 text-center transition-colors"
                   >
-                    {isDownloading
-                      ? t('search.versions.downloading')
-                      : t('search.versions.download')}
+                    <span className="truncate">
+                      {isDownloading
+                        ? t('search.versions.downloading')
+                        : t('search.versions.download')}
+                    </span>
                   </button>
                 </div>
               );

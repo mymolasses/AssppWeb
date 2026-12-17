@@ -30,8 +30,6 @@ type SourceFilter = 'all' | 'store' | 'local';
 type SortMode = 'newest' | 'nameAsc' | 'nameDesc';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const headerActionClass =
-  'inline-flex min-h-10 min-w-0 items-center justify-center rounded-full px-4 text-center text-sm font-medium leading-tight transition-colors';
 
 export default function DownloadList() {
   const { t } = useTranslation();
@@ -306,10 +304,10 @@ export default function DownloadList() {
             type="button"
             onClick={() => setToolsOpen((prev) => !prev)}
             aria-expanded={toolsOpen}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors sm:px-4 ${
+            className={`bento-btn-sm gap-1.5 px-3.5 transition-colors sm:px-4 ${
               toolsOpen || hasToolbarActivity
-                ? 'border-[#0071E3]/25 bg-[#0071E3]/[0.09] text-[#0062C7] dark:border-[#2997FF]/30 dark:bg-[#2997FF]/[0.15] dark:text-[#2997FF]'
-                : 'border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-[#EBEBEF] dark:border-white/[0.1] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-[#2C2C2E]'
+                ? 'bento-btn-tint'
+                : 'bento-btn-secondary'
             }`}
           >
             <svg
@@ -352,7 +350,7 @@ export default function DownloadList() {
           <button
             onClick={handleCheckAllUpdates}
             disabled={checkingAll}
-            className={`${headerActionClass} px-2.5 text-xs sm:px-4 sm:text-sm border border-black/[0.08] bg-white text-[#1D1D1F] hover:bg-[#EBEBEF] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#1C1C1E] dark:text-[#F5F5F7] dark:hover:bg-[#2C2C2E]`}
+            className="bento-btn-secondary bento-btn-sm min-w-0 px-2.5 text-center transition-colors disabled:cursor-not-allowed sm:px-4"
           >
             <span className="truncate">
               {checkingAll
@@ -362,13 +360,13 @@ export default function DownloadList() {
           </button>
           <Link
             to="/downloads/add"
-            className={`${headerActionClass} px-2.5 text-xs sm:px-4 sm:text-sm border border-[#0071E3]/20 bg-[#0071E3]/[0.08] text-[#0062C7] hover:bg-[#0071E3]/[0.14] dark:border-[#2997FF]/25 dark:bg-[#2997FF]/[0.14] dark:text-[#2997FF] dark:hover:bg-[#2997FF]/[0.2]`}
+            className="bento-btn-tint bento-btn-sm min-w-0 px-2.5 text-center transition-colors sm:px-4"
           >
             <span className="truncate">{t('downloads.new')}</span>
           </Link>
           <Link
             to="/downloads/upload"
-            className={`${headerActionClass} px-2.5 text-xs sm:px-4 sm:text-sm bg-[#0071E3] text-white hover:shadow-[0_0_0_3px_rgb(0_119_237_/_0.25)]`}
+            className="bento-btn-primary bento-btn-sm min-w-0 px-2.5 text-center transition-colors sm:px-4"
           >
             <span className="truncate">{t('downloads.upload.button')}</span>
           </Link>
@@ -560,7 +558,7 @@ export default function DownloadList() {
           {!hasActiveFilters && (
             <Link
               to="/search"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              className="bento-btn-primary gap-1.5 px-6 transition-colors"
             >
               <svg
                 className="w-4 h-4"
@@ -636,7 +634,7 @@ export default function DownloadList() {
           <div className="flex justify-center">
             <button
               onClick={handleCancelCheck}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              className="bento-btn-secondary px-5 transition-colors"
             >
               {t('settings.data.cancel')}
             </button>

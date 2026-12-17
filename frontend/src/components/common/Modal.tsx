@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 interface ScrollLockSnapshot {
   body: HTMLElement;
@@ -76,7 +77,7 @@ export default function Modal({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/35 backdrop-blur-md"
       style={{
@@ -103,6 +104,7 @@ export default function Modal({
         </h3>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

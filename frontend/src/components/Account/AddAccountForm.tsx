@@ -138,7 +138,7 @@ export default function AddAccountForm() {
                   type="button"
                   onClick={() => setDeviceId(generateDeviceId())}
                   disabled={loading || needsCode}
-                  className="bento-btn-secondary shrink-0 whitespace-nowrap px-4 py-2.5 text-xs transition-colors sm:text-sm"
+                  className="bento-btn-secondary shrink-0 px-4 transition-colors"
                 >
                   {t('accounts.addForm.randomize')}
                 </button>
@@ -179,7 +179,7 @@ export default function AddAccountForm() {
             <button
               type="submit"
               disabled={loading || (needsCode && !/^\d{6}$/.test(code))}
-              className="bento-btn-primary min-w-0 gap-2 px-5 py-2.5 text-sm transition-colors disabled:cursor-not-allowed sm:px-6 sm:text-[15px]"
+              className="bento-btn-primary min-w-0 gap-1.5 px-5 transition-colors disabled:cursor-not-allowed sm:px-6"
             >
               {loading && <Spinner />}
               <span className="truncate">
@@ -192,7 +192,7 @@ export default function AddAccountForm() {
               type="button"
               onClick={() => navigate('/accounts')}
               disabled={loading}
-              className="bento-btn-secondary min-w-0 px-5 py-2.5 text-sm transition-colors sm:text-[15px]"
+              className="bento-btn-secondary min-w-0 px-5 transition-colors"
             >
               <span className="truncate">{t('accounts.addForm.cancel')}</span>
             </button>

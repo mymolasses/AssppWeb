@@ -243,6 +243,44 @@ describe('upstream UI with local IPA protection', () => {
     ).toHaveAttribute('href', '/search/582007913/versions');
   });
 
+  it('replaces Package Details button with QR Code on completed Store IPA cards while keeping card header linked to details', () => {
+    const storeTask: DownloadTask = {
+      ...task,
+      id: 'store-qr-card',
+      accountHash: 'store-account',
+      storefrontId: '143441',
+      software: { ...task.software, id: 582007913, name: 'Tesla' },
+    };
+    render(
+      <MemoryRouter>
+        <DownloadItem
+          task={storeTask}
+          regionLabel="countries.US"
+          countryCode="US"
+          onPause={vi.fn()}
+          onResume={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.queryByRole('link', { name: 'downloads.package.title' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /My Test Build/ }),
+    ).toHaveAttribute('href', '/downloads/store-qr-card');
+
+    const qrButton = screen.getByRole('button', {
+      name: 'downloads.package.qrCode',
+    });
+    expect(qrButton).toBeInTheDocument();
+    fireEvent.click(qrButton);
+    expect(
+      screen.getByRole('heading', { name: 'downloads.package.qrShareTitle' }),
+    ).toBeInTheDocument();
+  });
+
   it('keeps visibility off by default and lets the owner enable it', async () => {
     renderTaskDetail({ ...task, accountHash: 'store-owner', canManage: true });
     const toggle = screen.getByRole('switch', { name: 'downloads.visibility.title' });

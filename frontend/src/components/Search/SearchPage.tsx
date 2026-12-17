@@ -249,7 +249,7 @@ export default function SearchPage() {
               <button
                 type="submit"
                 disabled={loading || !term.trim()}
-                className="bento-btn-primary shrink-0 whitespace-nowrap px-4 py-2.5 text-sm transition-colors disabled:cursor-not-allowed sm:px-6 sm:py-3 sm:text-[15px]"
+                className="bento-btn-primary shrink-0 px-5 transition-colors disabled:cursor-not-allowed sm:px-6"
               >
                 {loading ? t('search.searching') : t('search.button')}
               </button>
@@ -320,7 +320,7 @@ export default function SearchPage() {
                 type="button"
                 onClick={() => void handleLoadOwned(true)}
                 disabled={ownedLoading || !selectedOwnedAccount}
-                className="bento-btn-primary shrink-0 gap-1.5 whitespace-nowrap px-4 py-2.5 text-sm transition-colors disabled:cursor-not-allowed sm:px-6 sm:py-3 sm:text-[15px]"
+                className="bento-btn-primary shrink-0 gap-1.5 px-5 transition-colors disabled:cursor-not-allowed sm:px-6"
               >
                 {ownedLoading && <Spinner />}
                 <span>
@@ -400,7 +400,7 @@ export default function SearchPage() {
                     app: createDelistedSoftwarePlaceholder(directCatalogAppId),
                     country: activeCountry,
                   }}
-                  className="bento-btn-primary shrink-0 px-4 py-2 text-xs sm:text-sm"
+                  className="bento-btn-primary bento-btn-sm shrink-0 px-4 transition-colors"
                 >
                   {t('search.delisted.openRecovery')}
                 </Link>
@@ -498,7 +498,7 @@ export default function SearchPage() {
                     app: createDelistedSoftwarePlaceholder(directOwnedAppId),
                     country: ownedAccountCountry,
                   }}
-                  className="bento-btn-primary shrink-0 px-4 py-2 text-xs sm:text-sm"
+                  className="bento-btn-primary bento-btn-sm shrink-0 px-4 transition-colors"
                 >
                   {t('search.delisted.openRecovery')}
                 </Link>

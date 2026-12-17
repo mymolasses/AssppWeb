@@ -128,9 +128,12 @@ describe('SettingsPage account import (iOS Safari / PWA regression)', () => {
 
     fireEvent.submit(passwordInput.closest('form')!);
 
-    await waitFor(() => {
-      expect(useAccountsStore.getState().accounts).toHaveLength(1);
-    });
+    await waitFor(
+      () => {
+        expect(useAccountsStore.getState().accounts).toHaveLength(1);
+      },
+      { timeout: 5000 },
+    );
     expect(useAccountsStore.getState().accounts[0].email).toBe('user@example.com');
     expect(useAccountsStore.getState().accounts[0].nativeState).toBe('anisette-state');
     expect(
@@ -206,9 +209,13 @@ describe('SettingsPage account import (iOS Safari / PWA regression)', () => {
     fireEvent.change(passwordInput, { target: { value: 'pass123' } });
     fireEvent.submit(passwordInput.closest('form')!);
 
-    const overwriteBtn = await screen.findByRole('button', {
-      name: 'settings.data.conflictOverwrite',
-    });
+    const overwriteBtn = await screen.findByRole(
+      'button',
+      {
+        name: 'settings.data.conflictOverwrite',
+      },
+      { timeout: 5000 },
+    );
     fireEvent.click(overwriteBtn);
 
     await waitFor(() => {

@@ -3,7 +3,7 @@ import { config, parseQuickLinks } from "../src/config.js";
 
 describe("config", () => {
   it('exposes the release package version', () => {
-    expect(config.appVersion).toBe('1.3.14');
+    expect(config.appVersion).toBe('1.3.15');
   });
   it("should have default port 8080", () => {
     expect(config.port).toBe(8080);

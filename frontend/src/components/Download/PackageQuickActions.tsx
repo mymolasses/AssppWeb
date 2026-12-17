@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { QRCodeSVG } from 'qrcode.react';
 import ProgressBar from '../common/ProgressBar';
+import PackageQrModal, { copyInstallText } from './PackageQrModal';
 import { isPreviewDownloadTask } from './previewTasks';
 import { useToastStore } from '../../store/toast';
 import { getInstallInfo } from '../../api/install';
-import { downloadPackage, type PackageDownloadProgress } from '../../api/packageDownload';
+import {
+  downloadPackage,
+  type PackageDownloadProgress,
+} from '../../api/packageDownload';
 import { formatBytes } from '../../utils/format';
 import type { DownloadTask } from '../../types';
 
@@ -22,18 +25,23 @@ export default function PackageQuickActions({
 }: PackageQuickActionsProps) {
   const { t } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
-  const [downloadProgress, setDownloadProgress] = useState<PackageDownloadProgress | null>(null);
+  const [downloadProgress, setDownloadProgress] =
+    useState<PackageDownloadProgress | null>(null);
   const downloadController = useRef<AbortController | null>(null);
   const [installRequested, setInstallRequested] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+
   useEffect(() => () => downloadController.current?.abort(), []);
 
   if (task.status !== 'completed' || !task.hasFile) return null;
 
   const installInfo = getInstallInfo(task.id);
   const isPreview = isPreviewDownloadTask(task);
-  const buttonSize =
-    size === 'compact' ? 'min-h-10 px-3 text-xs' : 'min-h-11 px-4 text-sm';
-  const secondaryButton = `${buttonSize} bento-btn-secondary min-w-0 gap-1.5 transition-colors`;
+  const sizeClass =
+    size === 'compact'
+      ? 'bento-btn-sm px-2.5'
+      : 'bento-btn-sm px-3 sm:min-h-11 sm:px-4 sm:text-sm';
+  const secondaryButton = `bento-btn-secondary ${sizeClass} min-w-0 gap-1.5 transition-colors`;
 
   function showPreviewNotice() {
     addToast(
@@ -65,27 +73,17 @@ export default function PackageQuickActions({
       return;
     }
 
+    setQrOpen(true);
+
     try {
-      await copyText(installInfo.installUrl);
+      await copyInstallText(installInfo.installUrl);
       addToast(
         t('downloads.package.copied'),
         'success',
         t('toast.title.shareAcquired'),
       );
-
-      if (navigator.share) {
-        await navigator.share({
-          title: task.displayName || task.software.name,
-          text: installInfo.installUrl,
-        });
-      }
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      addToast(
-        t('downloads.package.shareFailed'),
-        'error',
-        t('downloads.package.share'),
-      );
+    } catch {
+      // QR share modal is already open with an explicit Copy Link button.
     }
   }
 
@@ -106,7 +104,12 @@ export default function PackageQuickActions({
     );
 
     try {
-      const blob = await downloadPackage(task.id, task.accountHash, setDownloadProgress, controller.signal);
+      const blob = await downloadPackage(
+        task.id,
+        task.accountHash,
+        setDownloadProgress,
+        controller.signal,
+      );
       const blobUrl = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = blobUrl;
@@ -116,7 +119,7 @@ export default function PackageQuickActions({
       anchor.remove();
       // Safari may consume the object URL after the click handler has returned.
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
-    } catch (error) {
+    } catch {
       if (controller.signal.aborted) return;
       addToast(
         t('downloads.package.downloadFailed'),
@@ -130,95 +133,104 @@ export default function PackageQuickActions({
   }
 
   return (
-    <div
-      className="grid min-w-0 grid-cols-3 gap-2"
-      aria-label={t('downloads.package.quickActions')}
-      data-testid="package-quick-actions"
-    >
-      <a
-        href={installInfo.installUrl}
-        onClick={handleInstall}
-        className={`${buttonSize} bento-btn-primary min-w-0 gap-1.5 transition-colors`}
-        aria-label={t('downloads.package.install')}
+    <>
+      <div
+        className="grid min-w-0 grid-cols-3 gap-2"
+        aria-label={t('downloads.package.quickActions')}
+        data-testid="package-quick-actions"
       >
-        <InstallIcon />
-        <span className="truncate">{t('downloads.package.installShort')}</span>
-      </a>
+        <a
+          href={installInfo.installUrl}
+          onClick={handleInstall}
+          className={`bento-btn-primary ${sizeClass} min-w-0 gap-1.5 transition-colors`}
+          aria-label={t('downloads.package.install')}
+        >
+          <InstallIcon />
+          <span className="truncate">
+            {t('downloads.package.installShort')}
+          </span>
+        </a>
 
-      <div className="group relative min-w-0">
         <button
           type="button"
-          onClick={handleShare}
-          aria-describedby={isPreview ? undefined : `install-qr-${task.id}`}
-          className={`${secondaryButton} w-full`}
+          onClick={() => void handleShare()}
+          className={secondaryButton}
           aria-label={t('downloads.package.share')}
         >
           <ShareIcon />
           <span className="truncate">{t('downloads.package.share')}</span>
         </button>
-        {!isPreview && (
-          <div
-            id={`install-qr-${task.id}`}
-            role="tooltip"
-            className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 opacity-0 transition-opacity duration-200 md:invisible md:block md:group-hover:visible md:group-hover:opacity-100 md:group-focus-within:visible md:group-focus-within:opacity-100"
-          >
-            <div className="bento-card flex flex-col items-center p-3 text-[#6E6E73] dark:text-[#A1A1A6]">
-              <QRCodeSVG
-                value={installInfo.installUrl}
-                size={128}
-                className="mb-1 rounded-xl bg-white p-1.5"
+
+        <button
+          type="button"
+          onClick={() => void handleDownload()}
+          disabled={downloadProgress !== null}
+          className={secondaryButton}
+          aria-label={t('downloads.package.downloadIpa')}
+        >
+          <DownloadIcon />
+          <span className="truncate">
+            {t('downloads.package.downloadShort')}
+          </span>
+        </button>
+
+        {downloadProgress && (
+          <div className="col-span-3 min-w-0 space-y-2" role="status">
+            {downloadProgress.total ? (
+              <ProgressBar
+                progress={
+                  (downloadProgress.loaded / downloadProgress.total) * 100
+                }
+                label={t('downloads.package.downloadIpa')}
               />
-              <span className="mt-1 whitespace-nowrap text-xs">
-                {t('downloads.package.scan')}
+            ) : (
+              <span className="block text-xs text-gray-500 dark:text-gray-400">
+                {t('downloads.package.receiving')}
               </span>
-              <span className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-[#18181B]" />
+            )}
+            <div className="flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <span>
+                {formatBytes(String(downloadProgress.loaded))}
+                {downloadProgress.total
+                  ? ` / ${formatBytes(String(downloadProgress.total))} · ${Math.min(
+                      100,
+                      Math.floor(
+                        (downloadProgress.loaded / downloadProgress.total) *
+                          100,
+                      ),
+                    )}%`
+                  : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => downloadController.current?.abort()}
+                className="font-medium text-[#0071E3] hover:underline dark:text-[#2997FF]"
+              >
+                {t('downloads.package.cancelDownload')}
+              </button>
             </div>
           </div>
         )}
+
+        {installRequested && (
+          <p
+            role="status"
+            className="col-span-3 text-xs text-gray-500 dark:text-gray-400"
+          >
+            {t('downloads.package.installHint')}
+          </p>
+        )}
       </div>
 
-      <button
-        type="button"
-        onClick={handleDownload}
-        disabled={downloadProgress !== null}
-        className={secondaryButton}
-        aria-label={t('downloads.package.downloadIpa')}
-      >
-        <DownloadIcon />
-        <span className="truncate">{t('downloads.package.downloadShort')}</span>
-      </button>
-      {downloadProgress && (
-        <div className="col-span-3 min-w-0 space-y-2" role="status">
-          {downloadProgress.total ? <ProgressBar
-            progress={downloadProgress.loaded / downloadProgress.total * 100}
-            label={t('downloads.package.downloadIpa')}
-          /> : <span className="block text-xs text-gray-500 dark:text-gray-400">{t('downloads.package.receiving')}</span>}
-          <div className="flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
-            <span>{formatBytes(String(downloadProgress.loaded))}{downloadProgress.total ? ` / ${formatBytes(String(downloadProgress.total))} · ${Math.min(100, Math.floor(downloadProgress.loaded / downloadProgress.total * 100))}%` : ''}</span>
-            <button type="button" onClick={() => downloadController.current?.abort()} className="text-blue-600 dark:text-blue-400">{t('downloads.package.cancelDownload')}</button>
-          </div>
-        </div>
+      {!isPreview && (
+        <PackageQrModal
+          open={qrOpen}
+          onClose={() => setQrOpen(false)}
+          task={task}
+        />
       )}
-      {installRequested && <p role="status" className="col-span-3 text-xs text-gray-500 dark:text-gray-400">{t('downloads.package.installHint')}</p>}
-    </div>
+    </>
   );
-}
-
-async function copyText(value: string) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-    return;
-  }
-
-  const textArea = document.createElement('textarea');
-  textArea.value = value;
-  textArea.style.position = 'fixed';
-  textArea.style.left = '-999999px';
-  document.body.appendChild(textArea);
-  textArea.focus();
-  textArea.select();
-  document.execCommand('copy');
-  textArea.remove();
 }
 
 function packageFileName(task: DownloadTask): string {

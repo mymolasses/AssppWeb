@@ -152,7 +152,7 @@ export default function PasswordGate({ children }: { children: ReactNode }) {
             type="submit"
             disabled={submitting || !password}
             aria-busy={submitting}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-400 dark:focus-visible:ring-offset-gray-900"
+            className="bento-btn-primary min-h-12 w-full gap-2 px-5 transition-colors disabled:cursor-not-allowed"
           >
             {submitting && <Spinner />}
             {submitting ? t('auth.verifying') : t('auth.submit')}
